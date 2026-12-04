@@ -1,0 +1,39 @@
+name: "Something looks off: a deadline report"
+description: Tell us a deadline, next step, or published rule in a personal report looks wrong.
+title: "[looks off] "
+labels: ["looks-off"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Anyone can read it. Use made-up details only: no real names, emails, addresses, tracking numbers or order numbers.
+        Reports go to me. Nothing is sent automatically, and there is no bot replying.
+        Not legal advice.
+  - type: input
+    id: report_link
+    attributes:
+      label: Report link
+      description: Filled in from the deadline report page. It holds the carrier or store and the dates only — no names, emails or tracking numbers.
+    validations:
+      required: true
+  - type: input
+    id: what_you_saw
+    attributes:
+      label: What the report said
+      description: The headline and deadlines you were shown (filled in from the page when you can).
+  - type: textarea
+    id: why
+    attributes:
+      label: What looks off?
+      description: Which deadline or next step looks wrong, and what the official page says instead. Quote a public help page if you can. Use made-up details only.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Confirm
+      options:
+        - label: The details are made up and contain no real names, emails, addresses, tracking or order numbers.
+          required: true
+        - label: I understand this issue is public. Reports go to me. Nothing is sent automatically.
+          required: true

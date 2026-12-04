@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Says delivered, isn't here — find your deadline and a message to send</title>
+<meta name="description" content="Tracking says delivered but the package isn't here? Get your deadline, who to contact first, and a message ready to send. Free, no sign-up, stays on this device. Not legal advice.">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body class="v2">
+<a class="skip" href="#main">Skip to the question</a>
+<header class="wrap">
+  <div class="topbar">
+    <a class="brand" href="index.html">Says delivered, isn’t here <span class="brand-sub">Claim kit</span></a>
+    <nav aria-label="Site"><a href="method.html">How it works</a></nav>
+  </div>
+  <div id="example-banner" class="example-banner" role="note" hidden>
+    <span><strong>Made-up example:</strong> a USPS parcel to an apartment.</span>
+    <button type="button" class="btn-link" id="exit-example">Try your own case</button>
+  </div>
+  <div class="progress" id="progress" hidden>
+    <span id="progress-text">Step 1 of 6</span>
+    <ol class="dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <!-- Step 1: where bought (landing) -->
+  <section class="step" data-step="1" aria-labelledby="h-1">
+    <h1 id="h-1" tabindex="-1">Says delivered, but it isn’t here?</h1>
+    <p class="body">Get your deadline and a message ready to send. Free, no sign-up, stays on this device.</p>
+    <fieldset class="q">
+      <legend class="q-label">Where did you buy it?</legend>
+      <div class="chips" role="radiogroup">
+        <label class="chip"><input type="radio" name="buy" value="amazon"> Amazon</label>
+        <label class="chip"><input type="radio" name="buy" value="ebay"> eBay</label>
+        <label class="chip"><input type="radio" name="buy" value="etsy"> Etsy</label>
+        <label class="chip"><input type="radio" name="buy" value="self"> I shipped it myself</label>
+        <label class="chip"><input type="radio" name="buy" value="unsure"> Not sure</label>
+      </div>
+      <p class="helper">Bought on Amazon, eBay or Etsy? Pick that, even if USPS delivered it.</p>
+    </fieldset>
+    <fieldset class="q" id="carrier-q" hidden>
+      <legend class="q-label">Who carried it?</legend>
+      <div class="chips" role="radiogroup">
+        <label class="chip"><input type="radio" name="carrier" value="usps"> USPS</label>
+        <label class="chip"><input type="radio" name="carrier" value="ups"> UPS</label>
+        <label class="chip"><input type="radio" name="carrier" value="fedex"> FedEx</label>
+      </div>
+    </fieldset>
+    <p class="card soft" id="unsure-help" hidden>Check your order email. Paid on Amazon, eBay or Etsy? Pick that. Mailed it at a counter or printed a label? Pick “I shipped it myself.”</p>
+    <p class="quiet-link"><button type="button" class="btn-link" id="see-example">See an example</button></p>
+  </section>
+
+  <!-- Step 2: tracking -->
+  <section class="step" data-step="2" aria-labelledby="h-2" hidden>
+    <h1 id="h-2" tabindex="-1">What does tracking say?</h1>
+    <fieldset class="q">
+      <legend class="visually-hidden">What does tracking say?</legend>
+      <div class="chips stack" role="radiogroup">
+        <label class="chip"><input type="radio" name="scan" value="delivered"> Delivered, but I can’t find it</label>
+        <label class="chip"><input type="radio" name="scan" value="out_for_delivery"> Out for delivery</label>
+        <label class="chip"><input type="radio" name="scan" value="in_transit"> Still on the way</label>
+        <label class="chip"><input type="radio" name="scan" value="pickup_hold"> Waiting at a pickup point or locker</label>
+      </div>
+    </fieldset>
+    <fieldset class="q" id="sig-q" hidden>
+      <legend class="q-label">Did tracking show a signature?</legend>
+      <div class="chips" role="radiogroup">
+        <label class="chip"><input type="radio" name="sig" value="no"> No or not sure</label>
+        <label class="chip"><input type="radio" name="sig" value="yes"> Yes</label>
+      </div>
+    </fieldset>
+    <fieldset class="q" id="dest-q" hidden>
+      <legend class="q-label">Where was it left?</legend>
+      <div class="chips" role="radiogroup">
+        <label class="chip"><input type="radio" name="dest" value="house"> House or porch</label>
+        <label class="chip"><input type="radio" name="dest" value="apartment"> Apartment or building</label>
+      </div>
+    </fieldset>
+    <div class="card soft" id="soft-stop" hidden>
+      <p class="body" id="soft-stop-text"></p>
+    </div>
+  </section>
+
+  <!-- Step 3: the one date -->
+  <section class="step" data-step="3" aria-labelledby="h-3" hidden>
+    <h1 id="h-3" tabindex="-1">When did you mail it?</h1>
+    <p class="body" id="date-body">USPS counts your deadline from this date, so it’s the only one we need.</p>
+    <label class="field"><span id="date-label">Date mailed</span>
+      <input type="date" id="date-main">
+    </label>
+    <label class="field" id="contacted-wrap" hidden><span>Date you messaged the seller (if you did)</span>
+      <input type="date" id="contacted">
+    </label>
+    <p class="today">Today: <span id="today-text"></span> · <button type="button" class="btn-link" id="change-today" aria-expanded="false" aria-controls="asof-wrap">Not today? Change the date</button></p>
+    <label class="field" id="asof-wrap" hidden><span>Today’s date</span><input type="date" id="asof"></label>
+    <details class="why"><summary>Why?</summary><p id="date-why">Each company starts the clock on a different date. Use the wrong one and you could miss your deadline.</p></details>
+  </section>
+
+  <!-- Step 4: your plan -->
+  <section class="step" data-step="4" aria-labelledby="h-4" hidden>
+    <h1 id="h-4" tabindex="-1"></h1>
+    <p class="sub" id="plan-sub" hidden></p>
+    <p class="quiet" id="plan-quiet" hidden></p>
+    <p class="countdown" id="countdown" hidden><strong id="days-left"></strong> <span id="days-until"></span></p>
+    <ol class="plan-rows" id="plan-rows" aria-label="Your plan"></ol>
+    <p class="body" id="plan-closed" hidden></p>
+    <p class="source">Rule checked <span id="plan-checked"></span> on <a id="plan-source" rel="noopener noreferrer" target="_blank" href="#"></a></p>
+    <p><a class="btn" id="ics" download="deadline.ics" href="#">Add to calendar</a></p>
+    <section class="rp" id="replay" role="region" aria-labelledby="rp-t" data-dk-state="idle" tabindex="0" hidden>
+      <h2 id="rp-t">See how this example got its deadline</h2>
+      <div class="rp-ctl">
+        <button class="btn" type="button" id="rp-play" aria-pressed="false" aria-controls="rp-stage"><span data-dk-label>Play the timeline</span></button>
+        <button class="btn-link" type="button" id="rp-step" aria-controls="rp-stage" aria-describedby="rp-keys">Next</button>
+        <button class="btn-link" type="button" id="rp-reset" aria-controls="rp-stage">Reset</button>
+        <button class="btn" type="button" id="rp-gate" hidden>Mark as looked (example only)</button>
+        <span class="visually-hidden" id="rp-keys">Keys: Space play or pause, R reset, right arrow next</span>
+      </div>
+      <div id="rp-stage" class="rp-stage">
+        <p class="rp-month" id="rp-caption"></p>
+        <ol class="tl" id="rp-tl" aria-label="Example timeline"></ol>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="rp-live"></p>
+    </section>
+    <details class="why"><summary>Why this date?</summary><p id="plan-why"></p></details>
+  </section>
+
+  <!-- Step 5: quick checks -->
+  <section class="step" data-step="5" aria-labelledby="h-5" hidden>
+    <h1 id="h-5" tabindex="-1">A few quick checks</h1>
+    <p class="body">Packages are sometimes marked delivered up to 2 days early. Tick only what’s true.</p>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="chk-place"> I checked around the door, lobby, mailroom or locker</label>
+      <label class="check"><input type="checkbox" id="chk-people"> I asked people at home, neighbors or building staff</label>
+      <label class="check"><input type="checkbox" id="chk-mail"> I checked my mailbox and any pickup point</label>
+    </div>
+    <p class="hint" id="chk-count" aria-live="polite">0 of 3 checked</p>
+    <p class="quiet-link"><button type="button" class="btn-link" id="skip-checks">Skip, I’ve checked</button></p>
+    <details class="why"><summary>Why?</summary><p>USPS, Amazon and the others ask you to look first. Your message says you looked, so only send it if that’s true.</p></details>
+  </section>
+
+  <!-- Step 6: message -->
+  <section class="step" data-step="6" aria-labelledby="h-6" hidden>
+    <h1 id="h-6" tabindex="-1">Your message is ready</h1>
+    <p class="body" id="msg-body"></p>
+    <div id="msg-ready">
+      <div class="fields" id="msg-fields"></div>
+      <div class="msg-card">
+        <p class="msg-subject" id="msg-subject"></p>
+        <div class="msg-text" id="msg-text"></div>
+        <p class="msg-meta"><span id="blanks" aria-live="polite"></span> · <a id="msg-official" rel="noopener noreferrer" target="_blank" href="#"></a></p>
+      </div>
+      <div class="card next">
+        <h2>What happens next</h2>
+        <ol id="next-lines"></ol>
+      </div>
+    </div>
+    <p class="card soft" id="msg-blocked" hidden></p>
+    <span id="copied" class="visually-hidden" role="status" aria-live="polite"></span>
+  </section>
+
+  <p class="visually-hidden" aria-live="polite" id="step-live"></p>
+</main>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <button type="button" class="btn-link" id="back" hidden>Back</button>
+    <div class="bar-main">
+      <p class="hint" id="primary-hint" aria-live="polite"></p>
+      <button type="button" class="btn btn-primary" id="primary" aria-describedby="primary-hint">Continue</button>
+    </div>
+  </div>
+</div>
+
+<footer class="wrap foot">
+  <p>Not legal advice · Nothing you type leaves this device. Deadlines checked <span id="foot-date"></span>. <a href="method.html">How it works</a></p>
+</footer>
+<noscript><p class="wrap">This kit needs JavaScript, which runs only in your browser.</p></noscript>
+<script src="web/demo-kit.js"></script>
+<script type="module" src="web/app-v2.js"></script>
+</body>
+</html>

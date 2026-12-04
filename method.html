@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the claim kit works</title>
+<meta name="description" content="How wait windows, deadlines, the have-you-looked gate, and message templates are sourced and dated. Not legal advice.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/polish.css">
+</head>
+<body>
+<a class="skip" href="#method">Skip to method</a>
+<header class="wrap">
+  <div class="topbar">
+    <a class="brand" href="index.html">Says delivered, isn’t here <span class="brand-sub">Claim kit</span></a>
+    <nav aria-label="Site">
+      <a href="index.html">Your case</a>
+      <a href="method.html" aria-current="page">How it works</a>
+    </nav>
+  </div>
+  <p class="legal">Not legal advice.</p>
+  <p class="eyebrow">Method</p>
+  <h1>How this kit decides the next step.</h1>
+  <p class="lede">It is a dated reading of each carrier’s or marketplace’s published missing-package process, run entirely in your browser. It does not call a model, and nothing you type is uploaded.</p>
+  <p class="notice" role="note"><strong>Not legal advice.</strong> This page describes the tool. It does not file a claim, guarantee a refund, or tell you what a company must do. Confirm on the official page before you act.</p>
+</header>
+
+<main id="method" class="wrap prose">
+  <div class="method-split">
+  <div>
+  <h2>What it answers</h2>
+  <p>If a tracking page says delivered, and you do not have the package, what should you do first, how long do you have, and what can you say — without inventing facts or filing a premature claim.</p>
+  </div>
+  <div>
+  <h2>How windows are sourced and dated</h2>
+  <p>The product is a table of six rows: USPS, UPS, FedEx, Amazon, eBay and Etsy, plus a contact-only Walmart row. Claim windows were last checked on 16 Nov 2026. The USPS Missing Mail search wait (7 days from mailing) was re-checked on 20 Nov 2026. eBay, Etsy and Walmart were re-checked on 23 Nov 2026.</p>
+  <p>A row is <strong>verified</strong> when the official page was fetched on its last-checked date and the wait or deadline used in the tool was on that page. A <strong>needs review</strong> row would still be shown, labelled, with its open question. There are none in this table. UPS and FedEx publish a deadline but not a numeric wait after a delivered scan, so the tool does not invent one. Walmart publishes a wait for shipping orders, but no claim deadline.</p>
+  <p>Every source is linked, with the date it was checked. Windows should be re-verified at least quarterly. An undated row is worse than none.</p>
+  </div>
+  </div>
+
+  <h2>The have-you-looked gate</h2>
+  <p>A copy-paste message is never offered until you confirm a short look list: the delivery location, household members, neighbors or building staff where they apply, and the mailbox or a pickup point — and you still do not have the package. FedEx’s own report-missing flow asks a similar confirmation. This is the main protection against a false or premature claim.</p>
+
+  <h2>Wait windows and deadlines in this table</h2>
+  <ul class="windows">
+    <li><strong>USPS.</strong> Most domestic insured services: file no sooner than 15 days and no later than 60 days from the mailing date. Priority Mail Express may be filed after 7 days. A Missing Mail search may be requested starting 7 days from mailing, including for uninsured items.</li>
+    <li><strong>UPS.</strong> Start a claim within 60 days of the scheduled delivery. No wait-after-delivery period is published on the official File a Claim page we fetched, so none is used. Packages the recipient chose to have released may be ineligible for a lost claim.</li>
+    <li><strong>FedEx.</strong> Report a missing package from the tracking page first. Lost or undelivered claims must be filed within nine months of the shipment date. No numeric wait after a delivered scan is published.</li>
+    <li><strong>Amazon.</strong> For a package that shows as delivered: wait 48 hours after it’s marked delivered, then contact Amazon within 30 days of the expected delivery date. The US help page could not be re-fetched on 23 Nov 2026 (it returned a not-found page); the same official article on amazon.co.uk was fetched that day and states the 30-day window from expected delivery. Third-party seller orders have a separate A-to-z path, noted on the method and in the row.</li>
+    <li><strong>eBay.</strong> Report to the seller through eBay once the estimated or actual delivery date has passed, and no later than 30 calendar days after that date. Ask eBay to step in after 3 business days, and no later than 21 business days after the report. eBay may close a case when tracking shows delivered — so the message must be accurate.</li>
+    <li><strong>Etsy.</strong> Send a Help with order message first. A case can be opened after the estimated delivery date has passed and 48 hours have passed since that message, until 30 days from the estimated delivery date.</li>
+    <li><strong>Walmart.</strong> Shipping orders: wait two business days after a delivered scan, then use Chat with us. Delivery orders: check the photo, then chat. No claim deadline is published on the Order Not Received help page, so this kit shows none. Checked 23 Nov 2026.</li>
+  </ul>
+
+  <h2>Sharing a deadline report</h2>
+  <p>After you get an answer, you can copy a report link, or print or save it as PDF. The link holds the carrier or store and the dates only — never names, emails, addresses, tracking or order numbers. “Something looks off?” opens a public GitHub issue. Reports go to me. Nothing is sent automatically. Use made-up details only.</p>
+
+  <h2>What it will not do</h2>
+  <p>It will not draft a message that implies a timely claim after the published window has closed. It will not treat “in transit” or “out for delivery” as a missing-package claim, or treat a pickup-point scan as a loss until you have checked that location. It does not file anything, log in anywhere, calculate insurance value, or cover international freight. It never tells you a claim will succeed.</p>
+
+  <p><a class="btn btn-primary" href="index.html">Open your case</a></p>
+</main>
+
+<footer class="wrap foot">
+  <div class="foot-row">
+    <p>Not legal advice. Claim windows last checked 16–23 Nov 2026. Nothing you type leaves this browser.</p>
+    <nav aria-label="Footer"><a href="index.html">Your case</a></nav>
+  </div>
+</footer>
+</body>
+</html>

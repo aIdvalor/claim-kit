@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Says delivered, isn't here — paste your tracking number</title>
+<meta name="description" content="Tracking says delivered but the package isn't here? Paste the tracking or order number. Get who to contact, your deadline and a message you can copy. Free, stays on this device. Not legal advice.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/v3.css">
+<link rel="stylesheet" href="web/polish.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the paste box</a>
+<header class="wrap top"><div class="top-row"><a class="brand" href="index.html">Says delivered, isn’t here</a><nav class="top-nav" aria-label="Site"><a href="method.html">How it works</a></nav></div><p class="legal">Not legal advice.</p></header>
+<p id="live" class="vh" aria-live="polite"></p>
+<main id="main" class="wrap">
+  <section id="s1" aria-labelledby="h1-1">
+    <h1 id="h1-1" tabindex="-1">Says delivered, but it isn’t here?</h1>
+    <form id="f1" novalidate>
+      <div class="lbl-row"><label for="paste" class="lbl">Paste a tracking or order number</label><button type="button" class="info term" data-tip="tt-private" aria-describedby="tt-private" aria-label="Where does my number go?">?</button></div>
+      <div class="pastewrap">
+        <textarea id="paste" rows="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="or the whole tracking page" aria-describedby="chip-out"></textarea>
+        <output id="chip-out" for="paste" aria-live="polite"></output>
+      </div>
+      <ul id="fields" class="fields" aria-label="What we read from your paste" hidden></ul>
+      <div id="choose" class="choose" hidden><span id="choose-q">Which one?</span> <span id="choose-chips"></span></div>
+      <div class="row2">
+        <fieldset class="date-chips" id="when-wrap">
+          <legend class="lbl">Date from the tracking page or order <span class="muted">(optional)</span></legend>
+          <div class="chip-row" role="group" aria-label="Date from the tracking page or order">
+            <button type="button" class="pick date-pick" data-date="today" aria-pressed="false">Today</button>
+            <button type="button" class="pick date-pick" data-date="yesterday" aria-pressed="false">Yesterday</button>
+            <button type="button" class="pick date-pick" data-date="approx" aria-pressed="false">2–3 days ago</button>
+            <button type="button" class="pick date-pick" data-date="pick" aria-pressed="false">Pick date</button>
+          </div>
+          <input type="date" id="when" hidden>
+        </fieldset>
+        <fieldset class="seg"><legend class="vh">What happened</legend>
+          <label><input type="radio" name="prob" value="missing" checked> Never arrived</label>
+          <label><input type="radio" name="prob" value="damaged"> Arrived damaged</label>
+        </fieldset>
+      </div>
+      <div class="cta-glow"><button type="submit" class="btn primary" id="go">Get my answer</button></div>
+    </form>
+    <p class="try">Try a made-up example: <button type="button" class="link" data-ex="ups">UPS</button> · <button type="button" class="link" data-ex="amazon">Amazon order</button> · <button type="button" class="link" data-ex="page">Tracking page</button></p>
+    <p class="muted small">Free. Stays on this device.</p>
+    <aside class="s1-aside" id="s1-aside">
+      <p>Paste a tracking or order number to see who to contact, the published deadline, and a message you can copy. Everything stays on this device.</p>
+      <p>Claim windows last checked 16–23 Nov 2026, from each company’s official page.</p>
+      <p>Not legal advice.</p>
+    </aside>
+  </section>
+
+  <section id="s2" aria-labelledby="h1-2" hidden>
+    <div class="s2-top">
+    <div class="s2-lead">
+    <ol id="trail" class="trail" hidden aria-live="polite" aria-label="Building your answer">
+      <li>Reading the details</li>
+      <li>Finding the published rule</li>
+      <li>Building the deadline report</li>
+    </ol>
+    <p class="kicker"><button type="button" class="link" id="back">← Back</button> <span id="who-kicker"></span></p>
+    <div class="h1-row">
+      <h1 id="h1-2" tabindex="-1"></h1>
+      <label class="said bought-chip" id="who-wrap">Bought from: <select id="who" aria-label="Bought from, or not from a store"></select></label>
+      <button type="button" class="info term" data-tip="tt-who" aria-describedby="tt-who" aria-label="Why does Bought from matter?">?</button>
+    </div>
+    <p id="why" class="why"></p>
+    <div class="when-line" id="when-line">
+      <span id="date-text" class="date-text"></span>
+      <label class="said" id="said-wrap"><span id="said-label">Marked delivered: </span><select id="said"></select></label>
+      <input type="date" id="said-date" class="said-date" aria-label="Date from the tracking page or order" hidden>
+      <label class="said" id="expected-wrap" hidden><span>Expected delivery: </span><select id="expected"></select></label>
+      <input type="date" id="expected-date" class="said-date" aria-label="Expected delivery date" hidden>
+      <label class="said" id="shipped-wrap" hidden>Mailed on: <input type="date" id="shipped"></label>
+    </div>
+    <p id="flag" class="flag" role="status" hidden></p>
+    <p id="tip" class="tip" hidden></p>
+    <p id="shared-note" class="shared-note" hidden>A shared deadline report. This link holds the carrier or store and the dates only — no names, emails or tracking numbers.</p>
+    <p id="example-note" class="muted small" hidden>This is a made-up example, not a live deadline.</p>
+    </div>
+    <div class="s2-side">
+    <p class="muted small src-line" id="src"></p>
+    <section id="report" class="report" aria-labelledby="next-h">
+      <h2 id="next-h" class="rh">What to do next</h2>
+      <p id="next" class="next"></p>
+      <h2 id="dead-h" class="rh"><button type="button" class="term" data-tip="tt-dates" aria-describedby="tt-dates">Your deadlines</button></h2>
+      <ol id="deadlines" class="deadlines"></ol>
+    </section>
+    </div>
+    </div>
+
+    <div class="msg" id="msg-box">
+      <p class="msg-to" id="msg-to"></p>
+      <label for="msg" class="vh">Your message</label>
+      <textarea id="msg" rows="10" spellcheck="true"></textarea>
+      <div class="actions">
+        <div class="cta-glow copy-glow"><button type="button" class="btn primary" id="copy" aria-describedby="copy-note"><span class="tick" aria-hidden="true">✓</span><span id="copy-label">Copy message</span></button></div>
+        <span class="copy-note muted small" id="copy-note">Copies text only. Nothing is sent.</span>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" id="ics-contact" download="claim-contact-reminder.ics" hidden>Remind me to contact</a>
+        <a class="btn ghost" id="ics-deadline" download="claim-deadline-reminder.ics" hidden>Remind me before the deadline</a>
+        <a class="btn ghost" id="official" target="_blank" rel="noopener" hidden>Open the official page ↗</a>
+      </div>
+      <p class="muted small" id="msg-note"></p>
+    </div>
+    <div class="s2-more">
+    <div class="report-acts" id="report-acts">
+      <div class="actions">
+        <button type="button" class="btn ghost" id="share">Copy report link</button>
+        <button type="button" class="btn ghost" id="print">Print or save as PDF</button>
+        <button type="button" class="btn ghost" id="another">Check another package</button>
+      </div>
+      <div class="looks-off-block">
+        <a class="btn ghost" id="looks-off" target="_blank" rel="noopener" aria-describedby="looks-off-note">Something looks off?</a>
+        <p class="muted small" id="looks-off-note">Opens a public GitHub issue. Reports go to me. Nothing is sent automatically. Use made-up details only.</p>
+      </div>
+    </div>
+    <details class="change-details" id="details-edit">
+      <summary>Change details</summary>
+      <div class="edit">
+        <label>Carried by <select id="carrier"></select></label>
+        <label>Problem <select id="prob2"><option value="missing">Never arrived</option><option value="damaged">Arrived damaged</option></select></label>
+      </div>
+    </details>
+    <p id="route-note" class="muted small"></p>
+    <details><summary>Before you send</summary><ul id="look"></ul></details>
+    <details><summary>Common questions</summary>
+      <dl class="faq">
+        <dt>Why this order of contact?</dt><dd id="faq-who"></dd>
+        <dt>Where do the dates come from?</dt><dd>From each company’s official page, checked on the date in the source line. We never send your number anywhere.</dd>
+        <dt>Bought on Amazon, eBay or Etsy, but USPS delivered it?</dt><dd>Pick the marketplace under “Bought from”. Its rules usually come first.</dd>
+        <dt>Is this legal advice?</dt><dd>No. Not legal advice. It points you to each company’s own process.</dd>
+      </dl>
+    </details>
+    </div>
+  </section>
+  <div id="tts">
+    <div class="tt" role="tooltip" id="tt-private">Free. Stays on this device. We never send your number anywhere.</div>
+    <div class="tt" role="tooltip" id="tt-who">Bought on Amazon, eBay or Etsy, but USPS delivered it? Pick the marketplace under “Bought from”. Its rules usually come first.</div>
+    <div class="tt" role="tooltip" id="tt-dates">From each company’s official page, checked on the date in the source line.</div>
+  </div>
+</main>
+<footer class="wrap muted small"><a href="method.html">How it works and sources</a> · Not legal advice.</footer>
+<script src="web/tips.js"></script>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

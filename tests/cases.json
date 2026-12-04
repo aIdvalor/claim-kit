@@ -1,0 +1,382 @@
+{
+  "_note": "Expected outcomes are worked out by hand from data/entities.json and src/dates.js. asOf is 2026-11-16 unless a case says otherwise.",
+  "cases": [
+    {
+      "id": "usps-within-wait",
+      "why": "USPS insurance claims for ordinary insured services cannot be filed until 15 days after the mailing date.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-11-10",
+        "deliveredDate": "2026-11-14",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "wait",
+        "offerTemplate": false,
+        "waitUntil": "2026-11-25",
+        "deadline": "2027-01-09"
+      },
+      "noTemplate": true,
+      "headlineIncludes": "Wait until November 25, 2026"
+    },
+    {
+      "id": "usps-look-gate",
+      "why": "After the wait, the have-you-looked gate still blocks the template.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-10-01",
+        "deliveredDate": "2026-10-20",
+        "scanStatus": "delivered",
+        "looked": false
+      },
+      "expect": {
+        "outcome": "look",
+        "offerTemplate": false,
+        "deadline": "2026-11-30"
+      },
+      "noTemplate": true,
+      "headlineIncludes": "Before any claim"
+    },
+    {
+      "id": "usps-ready",
+      "why": "USPS: mailed 1 Oct, 15-day wait has passed, looked, deadline is 60 days from mailing (30 Nov).",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-10-01",
+        "deliveredDate": "2026-10-20",
+        "scanStatus": "delivered",
+        "looked": true,
+        "tracking": "9400111899223344556677"
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "waitUntil": "2026-10-16",
+        "deadline": "2026-11-30"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "usps-closed",
+      "why": "Mailed 16 Sep 2026; 60 days later is 15 Nov, so 16 Nov is after the published window.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-09-16",
+        "deliveredDate": "2026-09-30",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "closed",
+        "offerTemplate": false,
+        "deadline": "2026-11-15",
+        "deadlinePassed": true
+      },
+      "noTemplate": true,
+      "headlineIncludes": "closed on November 15, 2026"
+    },
+    {
+      "id": "usps-signature",
+      "why": "A recorded signature still allows a careful template, with a warning, after the wait and the look gate.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-10-01",
+        "deliveredDate": "2026-10-20",
+        "scanStatus": "delivered",
+        "looked": true,
+        "signature": true
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true
+      },
+      "templateWhen": "signature"
+    },
+    {
+      "id": "ups-ready",
+      "why": "UPS: start a claim within 60 days of scheduled delivery (here the delivered date). 1 Oct + 60 days = 30 Nov.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "ups",
+        "deliveredDate": "2026-10-01",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "deadline": "2026-11-30"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "fedex-ready",
+      "why": "FedEx lost-shipment claims: nine months from the shipment date. 16 Mar + 9 months = 16 Dec.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "fedex",
+        "shippedDate": "2026-03-16",
+        "deliveredDate": "2026-03-20",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "deadline": "2026-12-16"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "amazon-within-wait",
+      "why": "Amazon tells you to wait 48 hours after a delivered scan. Delivered 15 Nov becomes first-eligible on 17 Nov.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "amazon",
+        "deliveredDate": "2026-11-15",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "wait",
+        "offerTemplate": false,
+        "waitUntil": "2026-11-17",
+        "deadline": "2026-12-15"
+      },
+      "noTemplate": true
+    },
+    {
+      "id": "amazon-ready",
+      "why": "Amazon: delivered 20 Oct, 48-hour wait has passed, 30-day window runs through 19 Nov.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "amazon",
+        "deliveredDate": "2026-10-20",
+        "scanStatus": "delivered",
+        "looked": true,
+        "order": "111-1234567-1234567"
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "waitUntil": "2026-10-22",
+        "deadline": "2026-11-19"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "amazon-closed",
+      "why": "Amazon: delivered 16 Oct; 30 days later is 15 Nov, so 16 Nov is after the published window.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "amazon",
+        "deliveredDate": "2026-10-16",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "closed",
+        "offerTemplate": false,
+        "deadline": "2026-11-15",
+        "deadlinePassed": true
+      },
+      "noTemplate": true
+    },
+    {
+      "id": "ebay-contact-seller-first",
+      "why": "eBay: the delivery date has passed and the 30-day window is open, but the first step is to report to the seller through eBay.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "ebay",
+        "estimatedDeliveryDate": "2026-11-01",
+        "deliveredDate": "2026-11-01",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "contact_seller",
+        "offerTemplate": true,
+        "deadline": "2026-12-01"
+      },
+      "templateWhen": "seller_contact"
+    },
+    {
+      "id": "ebay-escalate-ready",
+      "why": "eBay: seller was contacted on Wednesday 11 Nov; 3 business days later is Monday 16 Nov, so eBay can be asked to step in.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "ebay",
+        "estimatedDeliveryDate": "2026-11-01",
+        "deliveredDate": "2026-11-01",
+        "scanStatus": "delivered",
+        "looked": true,
+        "contactedSellerOn": "2026-11-11"
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "deadline": "2026-12-01"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "etsy-contact-seller-first",
+      "why": "Etsy: estimated delivery has passed, but a Help with order message to the seller is required before a case.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "etsy",
+        "estimatedDeliveryDate": "2026-11-01",
+        "deliveredDate": "2026-11-05",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "contact_seller",
+        "offerTemplate": true,
+        "deadline": "2026-12-01"
+      },
+      "templateWhen": "seller_contact"
+    },
+    {
+      "id": "etsy-case-ready",
+      "why": "Etsy: seller contacted on 14 Nov; 48 hours later is 16 Nov, so a case template is offered. Deadline is 30 days from the estimated delivery date.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "etsy",
+        "estimatedDeliveryDate": "2026-11-01",
+        "deliveredDate": "2026-11-05",
+        "scanStatus": "delivered",
+        "looked": true,
+        "contactedSellerOn": "2026-11-14"
+      },
+      "expect": {
+        "outcome": "ready",
+        "offerTemplate": true,
+        "deadline": "2026-12-01"
+      },
+      "templateWhen": "first_contact"
+    },
+    {
+      "id": "unknown-entity",
+      "why": "An id that is not in the table fails loudly.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "dhl",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "unknown_entity",
+        "offerTemplate": false
+      },
+      "noTemplate": true
+    },
+    {
+      "id": "bad-dates",
+      "why": "A delivered date before the ship date is rejected.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-11-10",
+        "deliveredDate": "2026-11-01",
+        "scanStatus": "delivered",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "invalid_input",
+        "offerTemplate": false
+      },
+      "noTemplate": true,
+      "headlineIncludes": "before the mailing"
+    },
+    {
+      "id": "empty-asof",
+      "why": "A missing as-of date is rejected.",
+      "asOf": "",
+      "input": {
+        "entityId": "ups",
+        "deliveredDate": "2026-10-01",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "invalid_input",
+        "offerTemplate": false
+      },
+      "noTemplate": true
+    },
+    {
+      "id": "in-transit",
+      "why": "A package still in transit is not a missing-package claim.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "ups",
+        "deliveredDate": "2026-11-16",
+        "scanStatus": "in_transit",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "not_a_missing_claim",
+        "offerTemplate": false
+      },
+      "noTemplate": true,
+      "headlineIncludes": "in transit"
+    },
+    {
+      "id": "out-for-delivery",
+      "why": "Out for delivery is not a missing-package claim.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "fedex",
+        "shippedDate": "2026-11-14",
+        "scanStatus": "out_for_delivery",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "not_a_missing_claim",
+        "offerTemplate": false
+      },
+      "noTemplate": true,
+      "headlineIncludes": "out for delivery"
+    },
+    {
+      "id": "pickup-point",
+      "why": "A pickup-point delivery should be collected or confirmed at the location, not treated as lost yet.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "amazon",
+        "deliveredDate": "2026-10-20",
+        "scanStatus": "delivered",
+        "destType": "pickup_point",
+        "looked": true
+      },
+      "expect": {
+        "outcome": "pickup",
+        "offerTemplate": false
+      },
+      "noTemplate": true,
+      "headlineIncludes": "pickup-point"
+    },
+    {
+      "id": "found",
+      "why": "If the user has the package, no claim template is offered.",
+      "asOf": "2026-11-16",
+      "input": {
+        "entityId": "usps",
+        "shippedDate": "2026-10-01",
+        "scanStatus": "delivered",
+        "looked": true,
+        "found": true
+      },
+      "expect": {
+        "outcome": "found",
+        "offerTemplate": false
+      },
+      "noTemplate": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "claim-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "If tracking says delivered but the package is not here, the next sourced step, deadline and a copy-paste message. Not legal advice.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e/v3.test.mjs && node tests/e2e/no-network.test.mjs && node tests/e2e/report.test.mjs",
+    "shots": "node tests/e2e/shots.mjs",
+    "serve": "python3 -m http.server 8090"
+  },
+  "license": "MIT"
+}

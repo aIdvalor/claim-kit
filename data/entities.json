@@ -1,0 +1,555 @@
+{
+  "schema_version": 1,
+  "last_verified": "2026-11-16",
+  "disclaimer": "Not legal advice. This tool restates published claim windows and steps. It does not file a claim, guarantee a refund, or say what a carrier or marketplace must do. Confirm on the official page before you act. Never file a claim for a package you have, or invent facts.",
+  "entities": [
+    {
+      "id": "usps",
+      "kind": "carrier",
+      "name": "USPS",
+      "has_published_claim_path": true,
+      "wait_hours": 360,
+      "wait_anchor": "shipped",
+      "claim_window_days": 60,
+      "claim_window_months": null,
+      "claim_window_anchor": "shipped",
+      "start_with": "carrier",
+      "requires_seller_contact": false,
+      "next_step_headline": "Your next step is a USPS Missing Mail search, and an insurance claim only if the item was insured.",
+      "steps": [
+        {
+          "title": "Confirm the service and whether it was insured",
+          "detail": "USPS indemnity claims are for insured mail (including insurance included with some services). Uninsured missing mail uses a Missing Mail search, not an indemnity claim."
+        },
+        {
+          "title": "Start a Missing Mail search",
+          "detail": "USPS accepts Missing Mail search requests starting 7 days from the mailing date, at the Missing Mail page."
+        },
+        {
+          "title": "File an insurance claim, only if the item was insured",
+          "detail": "For most domestic insured services, including Priority Mail, USPS Ground Advantage and purchased insurance, file no sooner than 15 days and no later than 60 days from the mailing date. Priority Mail Express may be filed after 7 days, still no later than 60 days. File online at the USPS claims page. Keep the mailing receipt and proof of value."
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Check the delivery spot and mailbox",
+          "detail": "Look around the door, a side entrance, a garage, the mailbox, and any place the carrier has left packages before. Informed Delivery users should also re-check the digital preview."
+        },
+        {
+          "title": "Ask household members and neighbors",
+          "detail": "Someone else may have accepted the mail, or a neighbor may be holding it."
+        },
+        {
+          "title": "Re-read USPS Tracking",
+          "detail": "Confirm the address and whether the scan is a completed delivery, not an arrival at a unit or a notice of attempt."
+        }
+      ],
+      "templates": [
+        {
+          "id": "usps-first",
+          "when": "first_contact",
+          "subject": "Missing mail inquiry, tracking [tracking]",
+          "body": "Hello,\n\nI am writing about an item with tracking [tracking], mailed on [shipped_date]. USPS Tracking shows it as delivered on [delivered_date] to [address]. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, and I have not received the item.\n\nI am requesting a Missing Mail search. If the item was insured, I would also like to start an indemnity claim as described on the USPS File a Claim page. I will provide the mailing receipt and proof of value if asked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "usps-signature",
+          "when": "signature",
+          "subject": "Missing mail inquiry (signature recorded), tracking [tracking]",
+          "body": "Hello,\n\nI am writing about an item with tracking [tracking], mailed on [shipped_date]. USPS Tracking shows it as delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, including anyone who might have signed, and I have not received the item.\n\nI am requesting a Missing Mail search and, if the item was insured, guidance on an indemnity claim. I understand a signature is often treated as evidence of delivery, and I am stating only what I can see in the tracking and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "USPS may not pay an indemnity claim for uninsured mail.",
+        "Military (APO/FPO/DPO) filing periods are longer and are not computed by this tool."
+      ],
+      "signature_note": "A signature was recorded on this delivery. USPS may treat that as evidence the item was delivered. A missing-item claim is usually harder. Say only what you know.",
+      "source_url": "https://www.usps.com/help/claims.htm",
+      "file_url": "https://www.usps.com/help/claims.htm",
+      "secondary_source": {
+        "name": "USPS, Missing Mail and Lost Packages (fetched 2026-11-16)",
+        "url": "https://www.usps.com/help/missing-mail.htm"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-16",
+        "wait_and_deadline_found_on_page": true
+      },
+      "last_verified": "2026-11-16",
+      "status": "verified",
+      "open_questions": [],
+      "notes": "Wait and deadline are counted from the mailing date, not the delivered scan. The table on the claims page (checked 2026-11-16) uses 15 days / 60 days for Priority Mail, USPS Ground Advantage and insured mail, and 7 days / 60 days for Priority Mail Express. This row uses the 15-day wait that applies to the more common services. Missing Mail searches may be submitted starting 7 days from mailing, including for uninsured items.",
+      "missing_mail_search": {
+        "days_from_mailing": 7,
+        "source_url": "https://www.usps.com/help/missing-mail.htm",
+        "quote": "Missing Mail search requests can be submitted starting 7 days from mailing",
+        "last_verified": "2026-11-20"
+      },
+      "recipient_note": {
+        "text": "An insurance claim needs the original mailing receipt, so the seller usually files it.",
+        "quote": "Either the sender or the recipient may file a claim for insured mail that is lost, arrived damaged, or was missing contents. The person filing must have the original mailing receipt.",
+        "source_url": "https://www.usps.com/help/claims.htm",
+        "last_verified": "2026-11-23"
+      }
+    },
+    {
+      "id": "ups",
+      "kind": "carrier",
+      "name": "UPS",
+      "has_published_claim_path": true,
+      "wait_hours": null,
+      "wait_anchor": null,
+      "claim_window_days": 60,
+      "claim_window_months": null,
+      "claim_window_anchor": "scheduled_delivery",
+      "start_with": "carrier",
+      "requires_seller_contact": false,
+      "next_step_headline": "Your next step is to start a UPS claim for a lost package, or ask the shipper to start one.",
+      "steps": [
+        {
+          "title": "Use the UPS claims page",
+          "detail": "UPS says to start a claim within 60 days of the scheduled delivery for lost or damaged packages. Recipients can often file as a guest; some shipper accounts block recipient-filed claims."
+        },
+        {
+          "title": "Have the tracking number and proof of value ready",
+          "detail": "Keep any invoice that shows the value of the package. Claim payments, if approved, typically go to the shipper."
+        },
+        {
+          "title": "Check whether a release option was used",
+          "detail": "UPS says packages you chose to have released (including a signature release, or a release to an apartment building through My Choice) are not eligible for lost claims."
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Check every place the driver might have left it",
+          "detail": "The door, a side entrance, a garage, a building lobby or package room, and with anyone who might have taken it in."
+        },
+        {
+          "title": "Ask household members, neighbors or building staff",
+          "detail": "UPS's own process assumes you have already looked and asked."
+        },
+        {
+          "title": "Re-read the tracking and any photo of delivery",
+          "detail": "Confirm the address and whether a release or signature option was selected."
+        }
+      ],
+      "templates": [
+        {
+          "id": "ups-first",
+          "when": "first_contact",
+          "subject": "Lost package inquiry, tracking [tracking]",
+          "body": "Hello,\n\nI am writing about UPS tracking [tracking]. Tracking shows a scheduled or completed delivery on [delivered_date] to [address]. I have checked the delivery location, with household members, and with neighbors or building staff, and I have not received the package.\n\nI would like to start a lost-package claim, or to have the shipper start one, as described on the UPS File a Claim page. I can provide the tracking number and proof of value. I am stating only what the tracking shows and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ups-signature",
+          "when": "signature",
+          "subject": "Lost package inquiry (signature or release recorded), tracking [tracking]",
+          "body": "Hello,\n\nI am writing about UPS tracking [tracking]. Tracking shows a delivery on [delivered_date] to [address], and a signature or release is recorded. I have checked the delivery location, with household members, and with neighbors or building staff, including anyone who might have signed, and I have not received the package.\n\nI understand UPS may not accept a lost claim if a signature release or apartment release was chosen in My Choice. I am asking how to proceed, and I am stating only what I can see in the tracking and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "Packages the recipient chose to have released (signature release, or a release to an apartment building through My Choice) are not eligible for lost claims, per the UPS File a Claim FAQ (fetched 2026-11-16).",
+        "Once a UPS Ground Saver package has an exception scan showing it was handed to the Post Office, UPS says it no longer accepts the claim."
+      ],
+      "signature_note": "A signature or release may have been recorded. UPS says packages you chose to have released are not eligible for lost claims. Confirm that point on the official page before you file.",
+      "release_exclusion_note": "UPS says a package released to an apartment building through My Choice is not eligible for a lost claim. Check that rule on the official page before you file.",
+      "source_url": "https://www.ups.com/us/en/support/file-a-claim",
+      "file_url": "https://www.ups.com/us/en/support/file-a-claim",
+      "secondary_source": {
+        "name": "Same official UPS File a Claim page, FAQ section (fetched 2026-11-16)",
+        "url": "https://www.ups.com/us/en/support/file-a-claim"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-16",
+        "deadline_found_on_page": true,
+        "wait_period_found_on_page": false
+      },
+      "last_verified": "2026-11-16",
+      "status": "verified",
+      "open_questions": [
+        "The official File a Claim page states the 60-day deadline from scheduled delivery but does not publish a wait-after-delivery period. This tool does not invent one; it only requires the have-you-looked gate."
+      ],
+      "notes": "Deadline, checked 2026-11-16: start a claim within 60 days of the scheduled delivery. Recipients may file as a guest unless the shipper has blocked that. This row does not use an unofficial 24-hour wait that appears on other UPS marketing pages we did not rely on.",
+      "recipient_note": {
+        "text": "If the shipper has blocked recipient claims, ask the seller to file.",
+        "quote": "Shipper Restriction: The shipper of your package has a restriction on the account, which doesn\u2019t allow recipients or third parties to begin the claim process. Contact the shipper who requested you submit your claim for further assistance.",
+        "source_url": "https://www.ups.com/us/en/support/file-a-claim",
+        "last_verified": "2026-11-23"
+      }
+    },
+    {
+      "id": "fedex",
+      "kind": "carrier",
+      "name": "FedEx",
+      "has_published_claim_path": true,
+      "wait_hours": null,
+      "wait_anchor": null,
+      "claim_window_days": null,
+      "claim_window_months": 9,
+      "claim_window_anchor": "shipped",
+      "start_with": "carrier",
+      "requires_seller_contact": false,
+      "next_step_headline": "Your next step is to report a missing package to FedEx, then file a lost-shipment claim if needed.",
+      "steps": [
+        {
+          "title": "Use picture proof of delivery, if it is available",
+          "detail": "FedEx's delivered-but-missing FAQ says to look at picture proof of delivery first, to see where the package was left."
+        },
+        {
+          "title": "Report the package as missing on the tracking page",
+          "detail": "Enter the tracking number, choose Manage Delivery, then Report Missing Package. FedEx asks you to confirm you have checked everywhere the package might be, then gives you a case number."
+        },
+        {
+          "title": "File a lost-shipment claim if you still need to",
+          "detail": "FedEx's claims page says claims for undelivered or lost shipments must be filed within nine months of the shipment date. Recipients can ask the merchant to file, or file themselves. (Claims for damaged or missing contents have a shorter, 60-day window and are a different path.)"
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Look at picture proof of delivery",
+          "detail": "If FedEx captured a photo, use it to see where the driver left the package."
+        },
+        {
+          "title": "Check the delivery spot and ask people nearby",
+          "detail": "FedEx's own report-missing flow asks you to confirm you have checked everywhere the package might be before you submit."
+        },
+        {
+          "title": "Confirm the address and any hold or pickup option",
+          "detail": "A Hold at Location or retail-redirect is not the same as a porch delivery."
+        }
+      ],
+      "templates": [
+        {
+          "id": "fedex-first",
+          "when": "first_contact",
+          "subject": "Missing package report, tracking [tracking]",
+          "body": "Hello,\n\nI am writing about FedEx tracking [tracking], shipped on [shipped_date]. Tracking shows it as delivered on [delivered_date] to [address]. I have looked at any picture proof of delivery, checked the delivery location, and asked household members and neighbors or building staff, and I have not received the package.\n\nI would like to report the package as missing and, if needed, file a lost-shipment claim as described on FedEx's claims page. I can provide the tracking number and proof of value. I am stating only what the tracking shows and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "fedex-signature",
+          "when": "signature",
+          "subject": "Missing package report (signature recorded), tracking [tracking]",
+          "body": "Hello,\n\nI am writing about FedEx tracking [tracking], shipped on [shipped_date]. Tracking shows it as delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location, with household members, and with neighbors or building staff, including anyone who might have signed, and I have not received the package.\n\nI would like to report the package as missing. I understand a signature is often treated as evidence of delivery, and I am stating only what I can see in the tracking and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "A 60-calendar-day window from the shipment date applies to claims for damaged or missing contents, which is a different path from a package that never turned up.",
+        "International damaged/missing-contents claims have a 21-calendar-day window."
+      ],
+      "signature_note": "A signature was recorded. That is often treated as evidence of delivery. A missing-item claim is usually harder. Say only what you know.",
+      "source_url": "https://www.fedex.com/en-us/customer-support/claims.html",
+      "file_url": "https://www.fedex.com/en-us/customer-support/claims.html",
+      "secondary_source": {
+        "name": "FedEx FAQ, What if I Got a Delivery Notification But Can't Find My Package? (fetched 2026-11-16)",
+        "url": "https://www.fedex.com/en-us/customer-support/faqs/receiving/tracking-questions/fedex-says-delivered-but-no-package.html"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-16",
+        "deadline_found_on_page": true,
+        "wait_period_found_on_page": false
+      },
+      "last_verified": "2026-11-16",
+      "status": "verified",
+      "open_questions": [
+        "The official claims page and the delivered-but-missing FAQ do not publish a numeric wait after a delivered scan. This tool does not invent one; FedEx's own report flow requires confirming you have checked everywhere."
+      ],
+      "notes": "Lost or undelivered claims: within nine months of the shipment date (claims page, checked 2026-11-16). The first practical step on a 'delivered but I can't find it' case is Report Missing Package from the tracking page, which includes FedEx's own have-you-checked confirmation.",
+      "recipient_note": {
+        "text": "FedEx has a missing-package report and a separate claim.",
+        "quote": "If you need to report a missing package, you have two options. You can follow these steps on the tracking page ... Your second option: Use our online tool to file a claim for a missing package.",
+        "source_url": "https://www.fedex.com/en-us/customer-support/faqs/receiving/tracking-questions/fedex-says-delivered-but-no-package.html",
+        "last_verified": "2026-11-23"
+      }
+    },
+    {
+      "id": "amazon",
+      "kind": "marketplace",
+      "name": "Amazon",
+      "has_published_claim_path": true,
+      "wait_hours": 48,
+      "wait_anchor": "delivered",
+      "claim_window_days": 30,
+      "claim_window_months": null,
+      "claim_window_anchor": "delivered",
+      "start_with": "marketplace",
+      "requires_seller_contact": false,
+      "next_step_headline": "Your next step is to contact Amazon about a package that shows as delivered but is missing.",
+      "steps": [
+        {
+          "title": "Wait 48 hours after the delivered scan",
+          "detail": "Amazon's 'Find a Missing Package that Shows as Delivered' page says that, in rare cases, a package may say delivered up to 48 hours before it arrives."
+        },
+        {
+          "title": "Contact Amazon within 30 days of the expected delivery date",
+          "detail": "The official 'Find a Missing Package that Shows as Delivered' help article (same node on amazon.co.uk, fetched 2026-11-23 after the amazon.com URL returned a not-found page) says that, for an order shipped by Amazon, you should contact Customer Service within 30 days of expected delivery. The 48-hour wait is still measured from the marked-delivered scan. This tool only names a calendar contact-by date when the expected delivery date is set; it never adds 30 days to the marked-delivered date."
+        },
+        {
+          "title": "If a third-party seller fulfilled the order, use the A-to-z path",
+          "detail": "The A-to-z Guarantee (a different official page) is for items sold and fulfilled by a third-party seller. After a delivery confirmation, you generally must have contacted the seller more than 48 hours earlier without a resolution, and the last possible delivery date of the order must be 90 days or less. This tool's dates follow the 48-hour / 30-day 'shows as delivered' page; see the A-to-z page for third-party orders."
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Verify the shipping address in Your Orders",
+          "detail": "Amazon lists this first on the missing-package page."
+        },
+        {
+          "title": "Look around the delivery location and for an attempted-delivery notice",
+          "detail": "Also check the mailbox or wherever you receive mail, because some packages travel through more than one carrier."
+        },
+        {
+          "title": "Ask whether someone else accepted the delivery",
+          "detail": "Amazon says to do this unless you have health or safety concerns about doing so."
+        }
+      ],
+      "templates": [
+        {
+          "id": "amazon-first",
+          "when": "first_contact",
+          "subject": "Package shows as delivered but I have not received it, order [order]",
+          "body": "Hello,\n\nI am writing about Amazon order [order], tracking [tracking], which shows as delivered on [delivered_date] to [address]. I waited 48 hours after that status, as Amazon's missing-package help page suggests. I have verified the shipping address, looked around the delivery location, checked my mailbox, and asked household members and neighbors or building staff, and I have not received the package.\n\nPlease help me locate it, or let me know what you need in order to assist. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "amazon-signature",
+          "when": "signature",
+          "subject": "Package shows as delivered (signature recorded) but I have not received it, order [order]",
+          "body": "Hello,\n\nI am writing about Amazon order [order], tracking [tracking], which shows as delivered on [delivered_date] to [address], with a signature recorded. I waited 48 hours after that status. I have verified the shipping address, looked around the delivery location, and asked household members and neighbors or building staff, including anyone who might have signed, and I have not received the package.\n\nI understand a signature may be treated as evidence of delivery. I am asking for help locating the package, and I am stating only what I can see and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "Requests submitted after 30 days of the expected delivery date may not be eligible for assistance, per Amazon's missing-package help article.",
+        "The A-to-z Guarantee does not cover digital items, services, stored-value instruments, Spot Buys or automobiles, and it does not apply if you have requested a refund or chargeback from your payment provider."
+      ],
+      "signature_note": "A signature was recorded. Amazon or the carrier may treat that as evidence of delivery. Say only what you know.",
+      "source_url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GCU8BWGTQNJKQEBS",
+      "file_url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GCU8BWGTQNJKQEBS",
+      "secondary_source": {
+        "name": "Amazon, A-to-z Guarantee (fetched 2026-11-16)",
+        "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GQ37ZCNECJKTFYQV"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-16",
+        "wait_and_deadline_found_on_page": true,
+        "recheck_2026-11-23": "amazon.com node returned a not-found page; amazon.co.uk same nodeId confirmed 48-hour wait and 30 days of expected delivery. last_verified not bumped."
+      },
+      "last_verified": "2026-11-16",
+      "status": "verified",
+      "open_questions": [],
+      "notes": "Primary dates come from 'Find a Missing Package that Shows as Delivered'. The US help URL (source_url) returned a not-found page on 2026-11-23, so last_verified stays 2026-11-16. The same nodeId on amazon.co.uk, fetched 2026-11-23, says to wait 48 hours after a delivered scan and, for orders shipped by Amazon, to contact Customer Service within 30 days of expected delivery. The v3 answer screen computes that 30-day contact window only from an expected delivery date, never from marked-delivered plus 30. The A-to-z Guarantee page is a separate path for third-party seller-fulfilled orders (contact the seller, then A-to-z after more than 48 hours; last possible delivery date 90 days or less)."
+    },
+    {
+      "id": "ebay",
+      "kind": "marketplace",
+      "name": "eBay",
+      "has_published_claim_path": true,
+      "wait_hours": 0,
+      "wait_anchor": "estimated_delivery",
+      "claim_window_days": 30,
+      "claim_window_months": null,
+      "claim_window_anchor": "estimated_delivery",
+      "start_with": "marketplace",
+      "requires_seller_contact": true,
+      "seller_contact_wait_hours": null,
+      "seller_contact_wait_note": "eBay's policy uses 3 business days after the buyer's report. This tool counts 3 business days and does not treat a weekend as part of that wait.",
+      "escalate_after_business_days": 3,
+      "next_step_headline": "Your next step is to report to the seller, through eBay, that the item has not arrived.",
+      "steps": [
+        {
+          "title": "Report through eBay, not off-platform",
+          "detail": "eBay Money Back Guarantee applies to purchases paid at eBay checkout with an eligible payment method. Report that the item has not arrived once the estimated or actual delivery date has passed, and no later than 30 calendar days after that date."
+        },
+        {
+          "title": "Give the seller time to respond",
+          "detail": "The seller has 3 business days after your report to respond. eBay may close a case automatically once tracking shows the item has been delivered, so be accurate: if tracking shows delivered, say so, and describe what you have checked."
+        },
+        {
+          "title": "Ask eBay to step in if needed",
+          "detail": "If the seller has not responded or you cannot reach a resolution, you may ask eBay to step in from 3 business days after the report, and no later than 21 business days after the report."
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Check the address on the order",
+          "detail": "eBay looks for a delivery scan to the address in the Order details, including a matching ZIP code."
+        },
+        {
+          "title": "Look around the delivery location and ask neighbors or building staff",
+          "detail": "Do this before you report. Do not report an item as not received if you actually have it."
+        },
+        {
+          "title": "Note whether a signature was required",
+          "detail": "eBay requires signature confirmation as proof of delivery on orders with a total cost of $750 or more."
+        }
+      ],
+      "templates": [
+        {
+          "id": "ebay-seller",
+          "when": "seller_contact",
+          "subject": "Item not received, order [order]",
+          "body": "Hello,\n\nI am writing about eBay order [order], tracking [tracking]. The estimated or actual delivery date was [estimated_delivery_date], and tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, with household members, and with neighbors or building staff, and I have not received the item.\n\nI am reporting this through eBay as an item that has not arrived, as described in the eBay Money Back Guarantee policy. I am stating only what the order and tracking show and what I have checked. I have not opened a chargeback or a duplicate case elsewhere for this issue.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ebay-first",
+          "when": "first_contact",
+          "subject": "Please step in: item not received, order [order]",
+          "body": "Hello,\n\nI reported to the seller through eBay, on an earlier date, that order [order] (tracking [tracking]) has not arrived. The estimated or actual delivery date was [estimated_delivery_date]. Tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, with household members, and with neighbors or building staff, and I have not received the item. The seller has not resolved this.\n\nI am asking eBay to step in under the Money Back Guarantee, after the published 3-business-day seller-response period. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ebay-signature",
+          "when": "signature",
+          "subject": "Please step in: item not received (signature recorded), order [order]",
+          "body": "Hello,\n\nI reported to the seller through eBay that order [order] (tracking [tracking]) has not arrived. Tracking shows delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location and asked household members and neighbors or building staff, including anyone who might have signed, and I have not received the item.\n\nI understand eBay may treat a delivery scan and, on higher-value orders, a signature as evidence of delivery. I am asking eBay to step in after the published seller-response period, and I am stating only what I can see and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "eBay lists, as a reason coverage can be lost, claiming an item was not received when there is proof of delivery to the address on the Order details page. Be accurate.",
+        "Items paid for outside eBay checkout are not covered. Several item categories are excluded (vehicles, real estate, digital goods, and others listed in the policy).",
+        "The latest date can be 30 calendar days after the latest estimated delivery date or 7 calendar days after an event date, whichever is later, for event-related items."
+      ],
+      "signature_note": "A signature was recorded. eBay requires signature confirmation as proof of delivery on orders of $750 or more, and may treat a delivery scan as evidence the item arrived. Say only what you know. Do not claim the item was not delivered if you have it.",
+      "source_url": "https://www.ebay.com/help/policies/ebay-money-back-guarantee-policy/ebay-money-back-guarantee-policy?id=4210",
+      "file_url": "https://www.ebay.com/help/policies/ebay-money-back-guarantee-policy/ebay-money-back-guarantee-policy?id=4210",
+      "secondary_source": {
+        "name": "eBay Money Back Guarantee policy, item-not-received time-frames table (same page, fetched 2026-11-16)",
+        "url": "https://www.ebay.com/help/policies/ebay-money-back-guarantee-policy/ebay-money-back-guarantee-policy?id=4210"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-23",
+        "wait_and_deadline_found_on_page": true,
+        "note": "Item-not-received: report once the estimated or actual delivery date has passed, and no later than 30 calendar days after that date. Ask eBay to step in from 3 business days after the report, until 21 business days after the report."
+      },
+      "last_verified": "2026-11-23",
+      "status": "verified",
+      "open_questions": [
+        "The official 'Get help with an item that hasn't arrived' how-to page timed out when fetched on 2026-11-16. Dates in this row come from the Money Back Guarantee policy page, which was fetched in full."
+      ],
+      "notes": "Earliest report: once the estimated or actual delivery/collection date has passed. Latest: 30 calendar days after that date. Seller response: 3 business days. Ask eBay to step in: 3 to 21 business days after the report. eBay may close a case automatically when tracking shows delivered \u2014 this tool still requires the have-you-looked gate and honest wording.",
+      "seller_contact_wait_business_days": 3
+    },
+    {
+      "id": "etsy",
+      "kind": "marketplace",
+      "name": "Etsy",
+      "has_published_claim_path": true,
+      "wait_hours": 0,
+      "wait_anchor": "estimated_delivery",
+      "claim_window_days": 30,
+      "claim_window_months": null,
+      "claim_window_anchor": "estimated_delivery",
+      "start_with": "marketplace",
+      "requires_seller_contact": true,
+      "seller_contact_wait_hours": 48,
+      "next_step_headline": "Your next step is to contact the seller through Etsy's Help with order, then open a case after 48 hours if needed.",
+      "steps": [
+        {
+          "title": "Send a Help with order message to the seller first",
+          "detail": "Etsy requires this before a case can be opened."
+        },
+        {
+          "title": "Open a case only when both conditions are met",
+          "detail": "The estimated delivery date provided at purchase has passed, and 48 hours have passed since you sent the seller a Help with order request. A case opened for non-delivery is for an item you did not receive."
+        },
+        {
+          "title": "Watch the 30-day limit",
+          "detail": "Etsy's how-to page says you have until 30 days from your order's estimated delivery date to open a case. Refunds processed by Etsy must take place within 180 days of the transaction date, which is a separate, longer limit."
+        }
+      ],
+      "look_steps": [
+        {
+          "title": "Check the delivery location and mailbox",
+          "detail": "Look around the door, a lobby or mailroom, and the mailbox."
+        },
+        {
+          "title": "Ask household members and neighbors or building staff",
+          "detail": "Do this before you tell the seller the item has not arrived."
+        },
+        {
+          "title": "Confirm the estimated delivery date in the order",
+          "detail": "The case window is counted from the estimated delivery date shown at purchase, not from a later guess."
+        }
+      ],
+      "templates": [
+        {
+          "id": "etsy-seller",
+          "when": "seller_contact",
+          "subject": "Help with order: item not received, order [order]",
+          "body": "Hello,\n\nI am writing about Etsy order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date], and tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, and I have not received the item.\n\nI am sending this Help with order message to ask for an update, a replacement, or a refund. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "etsy-first",
+          "when": "first_contact",
+          "subject": "Open a case: item not received, order [order]",
+          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order] (tracking [tracking]) and more than 48 hours have passed without a resolution. The estimated delivery date was [estimated_delivery_date]. Tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, and I have not received the item.\n\nI would like to open a non-delivery case under Etsy's published process. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "etsy-signature",
+          "when": "signature",
+          "subject": "Open a case: item not received (signature recorded), order [order]",
+          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order], and more than 48 hours have passed. Tracking shows delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location and asked household members and neighbors or building staff, including anyone who might have signed, and I have not received the item.\n\nI understand a signature may be treated as evidence of delivery. I would like to open a non-delivery case, and I am stating only what I can see and what I have checked.\n\nThank you,\n[name]"
+        }
+      ],
+      "exclusions": [
+        "If you have already filed a chargeback or disputed the charge with your financial institution, Etsy says you cannot open a case and the seller cannot issue an Etsy refund.",
+        "Guest checkout must be linked to an Etsy account before a Help request or case.",
+        "Late arrival caused by events Etsy treats as outside the seller's control (carrier strike, severe weather, war, civil unrest) may not qualify for Purchase Protection."
+      ],
+      "signature_note": "A signature was recorded. That may be treated as evidence of delivery. Say only what you know.",
+      "source_url": "https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case",
+      "file_url": "https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case",
+      "secondary_source": {
+        "name": "Etsy's Purchase Protection Program (fetched 2026-11-16)",
+        "url": "https://help.etsy.com/hc/en-us/articles/7471925990807-Etsy-s-Purchase-Protection-Program"
+      },
+      "source_check": {
+        "fetched_on": "2026-11-23",
+        "wait_and_deadline_found_on_page": true,
+        "note": "How to Open a Case: estimated delivery date must have passed, plus 48 hours after a Help with order message; a case can be opened until 30 days from the estimated delivery date. This is not eBay's 3/21 business-day step-in window."
+      },
+      "last_verified": "2026-11-23",
+      "status": "verified",
+      "open_questions": [
+        "The legal Cases Policy page timed out when fetched on 2026-11-16. Dates in this row come from the How to Open a Case help article and the Purchase Protection Program article, both fetched the same day."
+      ],
+      "notes": "Case eligibility, checked 2026-11-16: estimated delivery date has passed, and 48 hours have passed since a Help with order message. The on-page callout says the case remains available until 30 days from the estimated delivery date."
+    }
+  ],
+  "contact_rows_note": "Rows with a verified contact path and wait but no published claim window. Not used by src/claim.js; read only by src/answer.js (v3.1).",
+  "contact_rows": [
+    {
+      "id": "walmart",
+      "kind": "contact_only",
+      "name": "Walmart",
+      "has_published_claim_path": false,
+      "claim_window_days": null,
+      "claim_window_months": null,
+      "missing_wait": {
+        "shipping_orders_business_days": 2,
+        "shipping_orders_quote": "Wait two business days to see if it arrives. It\u2019s rare, but sometimes carriers may mark packages as delivered before they arrive. If you still haven\u2019t received it after two business days, select the Chat with us button.",
+        "delivery_orders": "Check the delivery confirmation photo, then select the Chat with us button. No wait is stated for delivery orders.",
+        "applies_to": "missing packages only; never damage"
+      },
+      "look_steps": [
+        {
+          "title": "Look around the delivery location",
+          "detail": "Walmart also suggests checking the delivery confirmation and asking your household and neighbors."
+        },
+        {
+          "title": "Check the address on your Walmart.com account",
+          "detail": "Look for spelling or number mistakes."
+        },
+        {
+          "title": "Delivery order? Check the photo",
+          "detail": "If the doorway in the delivery photo isn\u2019t yours, check your address pin in a map."
+        }
+      ],
+      "source_url": "https://www.walmart.com/help/article/order-not-received/af24f9d61b5143d9973f95c9d5bc3140",
+      "file_url": "https://www.walmart.com/help/article/order-not-received/af24f9d61b5143d9973f95c9d5bc3140",
+      "source_check": {
+        "fetched_on": "2026-11-23",
+        "wait_found_on_page": true,
+        "deadline_found_on_page": false
+      },
+      "last_verified": "2026-11-23",
+      "status": "verified",
+      "notes": "Verified 2026-11-23 on Walmart's Order Not Received help page: shipping orders wait two business days, then Chat with us; delivery orders check the photo, then chat. No claim deadline is published there, so the tool shows none."
+    }
+  ]
+}
