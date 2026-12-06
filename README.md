@@ -1,6 +1,10 @@
 # “Says delivered, isn’t here” claim kit
 
-Live: [https://aidvalor.github.io/claim-kit/](https://aidvalor.github.io/claim-kit/)
+**The kit has six verified rows, last checked 16–23 Nov 2026, and I do not invent a wait when the official page doesn’t publish one. Not legal advice.**
+
+![Replay of a made-up UPS example: paste the tracking number, pick yesterday, and a short step trail builds the deadline report — who to contact and by when. This is a made-up example, not a live deadline. The page does not call a model.](assets/demo-replay.gif)
+
+**[Replay the demo](https://aidvalor.github.io/claim-kit/?demo=ups&asof=2026-11-23&date=yesterday)** · **[Try your own case](https://aidvalor.github.io/claim-kit/)**
 
 If a tracking page says delivered and the package isn’t here, paste the tracking or order number. The kit shows who to contact, the published deadline, and a message you can copy. Everything runs on this device.
 
@@ -67,5 +71,6 @@ src/                 pure modules: dates, claim, answer, plan, report
 data/entities.json   sourced, dated table
 tests/               node:test suites, v3 + no-network + deadline-report e2e
 .github/ISSUE_TEMPLATE/  public “looks off” form (works after the repo is public)
+assets/              README replay GIF and poster
 docs/screenshots/    UI captures
 ```

@@ -389,5 +389,16 @@ if (hash) {
   if (p) { applyShare(p); show(2); }
   else { live('That shared link is damaged or from a newer version. Paste a tracking or order number to start again.'); history.replaceState(null, '', location.pathname + location.search); }
 }
+// README replay link: ?demo=ups|amazon|page fills a made-up example and runs the trail.
+// Optional date=today|yesterday|approx (default yesterday). Example buttons still do not auto-advance.
+const demoKey = qs.get('demo');
+if (!hash && demoKey && Object.hasOwn(EX, demoKey)) {
+  $('paste').value = EX[demoKey];
+  read();
+  const dateKey = qs.get('date');
+  const demoDate = (dateKey === 'today' || dateKey === 'yesterday' || dateKey === 'approx') ? dateKey : 'yesterday';
+  setS1Date(demoDate);
+  if (st.det && st.det.sure) setTimeout(() => go(), 700);
+}
 addEventListener('resize', () => { if (document.body.dataset.screen === '2') fitMessage(); });
 document.body.dataset.ready = '1'; document.body.dataset.screen = document.body.dataset.screen || 1;
