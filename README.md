@@ -1,6 +1,12 @@
 # “Says delivered, isn’t here” claim kit
 
-**The kit has six verified rows, last checked 16–23 Nov 2026, and I do not invent a wait when the official page doesn’t publish one. Not legal advice.**
+**The problem:** The app says "Delivered," the porch is empty, and now you get the classic customer-service runaround: the store points at the carrier, the carrier buries the form three menus deep, and by the time you figure out who owns it, the deadline has quietly expired.
+
+**The analogy:** Think of it as a **sharp friend in your pocket** who's been through this before—knows which counter to walk up to, what clock you're racing, and the exact note to hand over so you don't get brushed off.
+
+**What this is & why it's exciting:** Paste your tracking or order number and get the right next step, the published deadline when available, and a ready-to-send message in seconds—without handing your personal details to yet another server. **The number never leaves this device.**
+
+The kit has six verified rows, last checked 16–23 Nov 2026, and I do not invent a wait when the official page doesn’t publish one. Not legal advice.
 
 ![Replay of a made-up UPS example: paste the tracking number, pick yesterday, and a short step trail builds the deadline report — who to contact and by when. This is a made-up example, not a live deadline. The page does not call a model.](assets/demo-replay.gif)
 
