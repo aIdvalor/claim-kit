@@ -16,7 +16,7 @@ If a tracking page says delivered and the package isn’t here, paste the tracki
 
 **Not legal advice.** It restates published claim windows and steps. It does not file a claim, guarantee a refund, or say what a carrier or marketplace must do.
 
-**Everything stays in the browser.** There is no server, no account, no ads in this v0, and no model call. The only network request is for this site’s own files. A `Content-Security-Policy` with `connect-src 'self'` blocks outside fetches.
+**Everything stays in the browser.** There is no server, no account, no ads in this v0, and no model call. Besides this site’s own files, it sends only anonymous visit-and-click counts to PostHog, never what you paste or type. A `Content-Security-Policy` with `connect-src 'self' https://us.i.posthog.com` blocks every other outside fetch.
 
 ## How you use it
 
