@@ -56,6 +56,7 @@ for (const [name, opts] of [
     // paste UPS example, set yesterday so the deadline is exact
     await p.fill("#paste", "1Z999AA10123456784");
     await p.waitForFunction(() => /Matches UPS format/.test(document.querySelector("#chip-out").textContent));
+    if (!(await p.$eval("details.opt-more", d => d.open))) await p.click("details.opt-more > summary"); // a2 keeps the date chips behind "Add a date (optional)"
     await p.click('.date-pick[data-date="yesterday"]');
     await p.click("#go");
     await p.waitForSelector("body[data-trail='done']");
@@ -82,6 +83,7 @@ for (const [name, opts] of [
     ok(!/1Z999|Jane|@|tracking|6784/i.test(hash), `${name}: hash has no tracking or identifiers`);
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok(ov <= 1, `${name}: no horizontal overflow (${ov}px)`);
+    await p.waitForTimeout(900); // let the entrance fade finish so axe reads full-opacity colours
     await axe(p, `${name} report`);
     await p.screenshot({ path: `${OUT}/report-${name}-result.png`, fullPage: true });
 

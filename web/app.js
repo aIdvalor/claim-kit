@@ -279,6 +279,7 @@ function render(announce, dateChanged) {
   $('src').textContent = a.source ? `Source: ${a.name}’s official page, checked ${a.source.lastVerified}.` : 'No official page on file for this one.';
   if (a.source) $('src').append(el('a', { href: a.source.url, target: '_blank', rel: 'noopener', textContent: ' Open it ↗' }));
   if (announce) live(announce + a.h1);
+  document.dispatchEvent(new CustomEvent('ck:render', { detail: { a, entity: e } })); // lets a page theme reword display text; no data leaves the page
   return a;
 }
 const opt = (v, t) => el('option', { value: v, textContent: t });
@@ -372,7 +373,7 @@ function show(n) {
     $('said-date').hidden = true; $('expected-date').hidden = true;
     $('trail').hidden = false;
     render('');
-    const instant = reduce || st.shared || trailHold === '0';
+    const instant = reduce || st.shared || trailHold === '0' || document.body.dataset.instant === '1';
     if (instant) revealAnswer();
     else playTrail(revealAnswer);
   } else {

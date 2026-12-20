@@ -1,0 +1,118 @@
+/* Direction A "Help desk": calm light, Apple Support / Stripe docs. Inter, one blue accent, hairline cards, 12px buttons. */
+@font-face { font-family:"Inter"; src:url(fonts/Inter-Variable.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
+:root { --font:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ink:#1d1d1f; --muted:#515154; --bg:#ffffff; --panel:#f5f5f7; --soft:#e8e8ed; --line:#e3e3e8;
+  --accent:#0066cc; --accent-ink:#0066cc; --accent-soft:#e8f1fb; --accent-glow:rgba(0,102,204,.22);
+  --chip-bg:#eef4fb; --chip-ink:#00479a; --card-r:18px; --card-r-sm:14px; --warn:#8a5a00; --ok:#1d6b3a;
+  --shadow:none; background:#fff; color:var(--ink); font-feature-settings:"cv11","ss01"; }
+body { background:#fff; }
+.rd-a h1 { font-size:clamp(34px, 5.6vw, 56px); line-height:1.07; font-weight:650; letter-spacing:-.028em; margin:18px 0 14px; }
+.rd-a #s2 .h1-row h1 { font-size:clamp(28px, 4.4vw, 42px); }
+.rd-a .lbl { color:var(--ink); font-weight:600; font-size:15px; }
+.rd-a #paste { background:#fff; border:1px solid #86868b; border-radius:14px; box-shadow:none; font:500 20px/1.35 var(--font); padding:16px 18px; }
+.rd-a #paste::placeholder { font:400 17px var(--font); color:#6e6e73; }
+.rd-a #paste:focus-visible { border-color:var(--accent); outline:3px solid var(--accent-soft); outline-offset:0; box-shadow:0 0 0 1px var(--accent); }
+.rd-a .pick, .rd-a .date-chips .date-pick { background:#fff; border:1px solid #c7c7cc; box-shadow:none; border-radius:10px; padding:9px 16px; font-weight:550; }
+.rd-a .pick[aria-pressed=true], .rd-a .date-chips .date-pick[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:none; }
+.rd-a .seg { background:var(--panel); }
+.rd-a .seg label { border-radius:10px; }
+.rd-a .cta-glow::before, .rd-a .cta-glow::after { display:none; }
+.rd-a .btn { border-radius:12px; min-height:52px; font-weight:600; }
+.rd-a .primary, .rd-a .primary:hover { background:var(--accent); box-shadow:none; color:#fff; font-size:18px; }
+.rd-a .primary:hover { background:#0058b0; }
+.rd-a .ghost { background:#fff; border:1px solid #c7c7cc; box-shadow:none; }
+.rd-a .ghost:hover { border-color:var(--ink); box-shadow:none; }
+.rd-a .hero-side { background:var(--panel); border:0; }
+.rd-a .hero-side .ghost { background:#fff; }
+.rd-a .pm-grid li { background:#fff; }
+/* result screen: hairlines instead of shadows */
+.rd-a .when-line, .rd-a #msg, .rd-a .deadlines, .rd-a details:not(.opt-more), .rd-a .shared-note, .rd-a .tip { background:#fff; border:1px solid var(--line); box-shadow:none; }
+.rd-a .deadlines li + li { background:none; border-top:1px solid var(--line); }
+.rd-a .trail li[data-state=now] { background:var(--accent-soft); }
+.rd-a .pm-side { margin:16px 0 0; padding:20px 22px; border:1px solid var(--line); border-radius:var(--card-r); }
+.rd-a .pm-side .pm-grid { grid-template-columns:1fr 1fr; gap:10px; }
+.rd-a .pm-side .pm-grid li { padding:12px 14px; background:var(--panel); border:0; }
+.rd-a .pm-side .pm-v { font-size:14px; }
+.rd-a .pm-side .author { margin-top:12px; }
+@media (max-width: 520px) { .rd-a .pm-side .pm-grid { grid-template-columns:1fr; } }
+@media (min-width:1280px) { .rd-a .hero { grid-template-columns:minmax(0, 1.2fr) minmax(400px, .9fr); column-gap:48px; } .rd-a .hero-side { position:static; margin-top:28px; } }
+
+/* ===== Polished A (Dec 7 cross-check) ===== */
+/* Blue is for actions and links only; labels and markers are ink/neutral. */
+.rd-a { --muted:#4a4a4f; }
+.rd-a .byline { margin:0 0 2px; padding:0; font-size:14px; font-weight:500; color:var(--muted); }
+.rd-a .byline a { color:var(--accent); }
+.rd-a button.proof { border:0; font-family:inherit; cursor:help; min-height:44px; padding:6px 16px; background:var(--panel); color:var(--ink); text-decoration:none; margin:18px 0 0; }
+.rd-a button.proof:hover { background:var(--soft); color:var(--ink); }
+.rd-a .proof-dot { background:var(--ink); }
+.rd-a .ico { color:var(--ink); }
+.rd-a .get .get-n { background:var(--soft); color:var(--ink); }
+.rd-a .pm-k { color:var(--ink); font-size:13px; }
+.rd-a .pm-v { font-size:15px; }
+.rd-a .side-h, .rd-a .pm-h { color:var(--muted); }
+.rd-a .lbl { font-size:16px; font-weight:650; }
+.rd-a .muted, .rd-a .small.muted, .rd-a .copy-note { color:var(--muted); font-weight:500; }
+.rd-a .privacy { font-size:15px; margin:16px 0 12px; }
+.rd-a .cta-fact { font-size:15px; font-weight:500; color:var(--muted); }
+.rd-a .paste-help { margin:4px 0 0; font-size:15px; color:var(--ink); }
+.rd-a .paste-help:empty { display:none; }
+.rd-a .payoff { color:#3c3c41; }
+.rd-a .covers { margin:16px 0 0; padding-top:14px; border-top:1px solid #dcdce1; font-size:15px; color:var(--muted); line-height:1.5; }
+.rd-a .covers-k { font-weight:700; color:var(--ink); margin-right:6px; }
+.rd-a .hero-side .try { margin:16px 0 0; padding-top:14px; border-top:1px solid #dcdce1; }
+.rd-a .try-mobile { display:none; }
+.rd-a .opt-more { margin-top:6px; }
+/* desktop shows the "What you get" card; a phone shows the one-line steps and the sample row instead */
+@media (max-width:700px) {
+  .rd-a .hero-side { display:none; }
+  .rd-a .try-mobile { display:block; }
+}
+@media (min-width:701px) { .rd-a .cta-fact { display:none; } }
+.rd-a .foot { color:var(--muted); font-size:15px; }
+/* PM notes: below the tool, two wide cards per row so each reads in 1–2 lines */
+.rd-a .pm { margin:56px 0 8px; scroll-margin-top:16px; }
+@media (min-width:900px) { .rd-a .pm-grid { grid-template-columns:1fr 1fr; } }
+.rd-a .pm-grid li { background:var(--panel); border:0; }
+.rd-a .author { font-size:15px; }
+/* answer screen */
+.rd-a .s2-lead { display:flex; flex-direction:column; }
+.rd-a .s2-lead > .trail { order:1; } .rd-a .s2-lead > .kicker { order:2; } .rd-a .s2-lead > .sample-pill { order:3; }
+.rd-a .s2-lead > .h1-row { order:4; } .rd-a .s2-lead > .why { order:5; } .rd-a .s2-lead > .flag { order:6; }
+.rd-a .s2-lead > .when-line { order:7; } .rd-a .s2-lead > .tip { order:8; } .rd-a .s2-lead > .shared-note { order:9; }
+.rd-a .flag { background:var(--accent-soft); color:var(--ink); border:1px solid #9cc2e8; font-size:16px; font-weight:600; padding:12px 16px; margin:8px 0 12px; }
+.rd-a .said.guess select { box-shadow:0 0 0 2px var(--accent); }
+.rd-a .checked-chip { font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--panel); color:var(--muted); white-space:nowrap; }
+.rd-a .why { color:#3c3c41; font-size:18px; }
+.rd-a .msg-to { font-size:15px; font-weight:600; color:var(--ink); }
+.rd-a .src-line { color:var(--muted); font-size:15px; }
+/* the done trail is a quiet receipt, not a progress animation */
+.rd-a .trail li { opacity:1; }
+.rd-a .cta-glow { filter:none; }
+@media (max-width:480px) {
+  .rd-a .top-nav a[href="method.html"] { display:none; }
+  .rd-a .byline { font-size:13px; }
+  .rd-a .try { display:flex; flex-wrap:wrap; align-items:center; gap:0 6px; }
+  .rd-a .opt-more > summary { align-items:flex-start; padding:10px 0; }
+  .rd-a .opt-more > summary::before { margin-top:2px; }
+}
+/* answer screen at 1280+: draft under the headline in the wide column, deadlines beside it, so Copy sits near the fold */
+@media (min-width:1280px) {
+  .rd-a #s2 { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(320px, .7fr); column-gap:48px; grid-template-areas:"lead side" "msg side" "more more"; align-items:start; }
+  .rd-a .s2-top { display:contents; }
+  .rd-a .s2-lead { grid-area:lead; order:0; } .rd-a .s2-side { grid-area:side; order:0; padding-top:44px; } .rd-a #msg-box { grid-area:msg; order:0; } .rd-a .s2-more { grid-area:more; order:0; }
+  .rd-a .s2-lead > .trail { display:none; }
+  .rd-a .msg { margin:8px 0; }
+}
+@media (max-width:480px) {
+  body.rd-a .trail { display:none; }
+  .rd-a .why { font-size:16px; margin:2px 0 8px; }
+  .rd-a .flag { margin:4px 0 8px; padding:10px 14px; font-size:15px; }
+  .rd-a .when-line { padding:10px 14px; }
+  .rd-a .date-text { font-size:18px; }
+  .rd-a .kicker { margin:0; }
+  .rd-a .sample-pill { margin:4px 0 0; }
+}
+/* the one filled button on the answer stays in reach while the draft is on screen */
+.rd-a #msg-box > .actions:first-of-type { position:sticky; bottom:0; z-index:5; margin:0; padding:12px 0 12px; background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 28%); }
+@media print { .rd-a #msg-box > .actions:first-of-type { position:static; } }
+.rd-a .byline a { min-width:44px; justify-content:center; }
