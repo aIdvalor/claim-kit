@@ -141,9 +141,12 @@ function go() {
 function input() {
   const d = st.det || {};
   const isOrder = (st.pick ? st.pick.type === 'order' : d.kind === 'order');
-  return { entityId: route({ carrierId: st.carrierId, sellerId: st.sellerId }), carrierId: st.carrierId, sellerId: st.sellerId, problem: st.problem,
+  const i = { entityId: route({ carrierId: st.carrierId, sellerId: st.sellerId }), carrierId: st.carrierId, sellerId: st.sellerId, problem: st.problem,
     deliveredDate: st.deliveredDate, dateSource: st.dateSource, expectedDeliveryDate: st.expectedDeliveryDate, expectedDateSource: st.expectedDateSource, shippedDate: st.shippedDate,
     tracking: !isOrder ? d.value || undefined : undefined, order: isOrder ? d.value || undefined : undefined, signature: !!d.signature, scanStatus: d.scanStatus || 'delivered' };
+  // Unknown tracking defaults to delivered here. Etsy drafts mention a delivered scan only when one was read.
+  if (i.entityId === 'etsy') i.deliveryScanConfirmed = d.scanStatus === 'delivered' && (!st.shared || st.dateSource === 'page');
+  return i;
 }
 function fillDateSelect(sel, { current, source, guessLabel, includeApprox = true }) {
   const opts = [];
@@ -178,10 +181,10 @@ function applyDateKey(key, iso, which) {
 }
 function reminder(r, a) {
   const txt = buildIcs({ date: r.date, title: r.title, url: r.url, uid: `claimkit-${r.kind}-${r.date.replace(/-/g, '')}@local`,
-    alarm: r.kind === 'contact' ? 'PT9H' : '-P2D', description: 'Made by Claim kit on this device.' });
+    alarm: r.kind === 'contact' ? 'PT9H' : '-P2D', description: r.description || 'Made by Claim kit on this device.' });
   const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); st.urls.push(url);
   const link = $(r.kind === 'contact' ? 'ics-contact' : 'ics-deadline');
-  link.href = url; link.hidden = false; link.textContent = r.kind === 'contact' ? `Remind me to contact ${a.name}` : 'Remind me before the deadline';
+  link.href = url; link.hidden = false; link.textContent = r.label ? r.label : r.kind === 'contact' ? `Remind me to contact ${a.name}` : 'Remind me before the deadline';
   return txt;
 }
 // Grow the draft to its full height on desktop so it is not clipped mid-sentence.
@@ -278,6 +281,7 @@ function render(announce, dateChanged) {
   $('route-note').textContent = a.routeNote || ''; $('route-note').hidden = !a.routeNote;
   $('src').textContent = a.source ? `Source: ${a.name}’s official page, checked ${a.source.lastVerified}.` : 'No official page on file for this one.';
   if (a.source) $('src').append(el('a', { href: a.source.url, target: '_blank', rel: 'noopener', textContent: ' Open it ↗' }));
+  if (a.source && a.source.additionalUrl) $('src').append(el('a', { href: a.source.additionalUrl, target: '_blank', rel: 'noopener', textContent: ' Etsy’s seller help page ↗' }));
   if (announce) live(announce + a.h1);
   document.dispatchEvent(new CustomEvent('ck:render', { detail: { a, entity: e } })); // lets a page theme reword display text; no data leaves the page
   return a;

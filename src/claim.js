@@ -1,5 +1,5 @@
 // Pure evaluation: a user input + the entity table → the next step, a deadline, and whether a template may be shown.
-// No I/O, no network, no model. Templates are only offered after the published wait and the "have you looked" gate.
+// No I/O, no network, no model. Etsy seller messages are available before a case opens; other templates follow the published wait and the "have you looked" gate.
 import { isIsoDate, addDays, addMonths, addWaitHours, addBusinessDays, fmtDate } from './dates.js';
 
 const DATE_FIELDS = {
@@ -59,8 +59,12 @@ export function evaluate(input = {}, table, opts = {}) {
   }
 
   const base = { entity, status: entity.status, sourceUrl: entity.source_url, lastVerified: entity.last_verified };
+  // Etsy non-delivery only. Damaged and not-as-described items keep their own path.
+  const etsyMissing = entity.id === 'etsy' && !!entity.non_delivery_case
+    && !['damaged', 'not_as_described', 'late_arrival'].includes(input.problem);
 
-  if (input.scanStatus === 'in_transit' || input.scanStatus === 'out_for_delivery') {
+  // An Etsy buyer can still message the seller while a package is on the way.
+  if (!etsyMissing && (input.scanStatus === 'in_transit' || input.scanStatus === 'out_for_delivery')) {
     const headline = input.scanStatus === 'out_for_delivery'
       ? 'This is not a missing-package claim yet: tracking still shows the package out for delivery.'
       : 'This is not a missing-package claim yet: tracking still shows the package in transit.';
@@ -87,7 +91,9 @@ export function evaluate(input = {}, table, opts = {}) {
     return fail('invalid_input', `To apply ${entity.name}'s published window, this tool needs the ${uniq.join(' and the ')}.`, { ...base });
   }
 
-  const waitUntil = entity.wait_hours != null && waitAnchor ? addWaitHours(waitAnchor, entity.wait_hours) : waitAnchor;
+  const waitUntil = etsyMissing && waitAnchor ? addDays(waitAnchor, entity.non_delivery_case.days_after_estimated_delivery)
+    : entity.id === 'etsy' && entity.non_delivery_case ? waitAnchor
+    : entity.wait_hours != null && waitAnchor ? addWaitHours(waitAnchor, entity.wait_hours) : waitAnchor;
   const deadline = deadlineOn(entity, deadlineAnchor);
   const deadlinePassed = !!(deadline && asOf > deadline);
   const stillWaiting = !!(waitUntil && asOf < waitUntil);
@@ -99,6 +105,37 @@ export function evaluate(input = {}, table, opts = {}) {
 
   const steps = (entity.steps || []).slice();
   const fields = templateFields(input, asOf, deadline, waitUntil);
+
+  if (etsyMissing && !deadlinePassed) {
+    const contactedOn = input.contactedSellerOn || null;
+    const sellerOn = sellerReadyOn(entity, contactedOn || asOf);
+    const caseOpens = sellerOn > waitUntil ? sellerOn : waitUntil;
+    const common = { ...base, waitUntil, caseOpens, deadline, deadlinePassed: false, warnings, steps };
+    const early = asOf <= waitAnchor;
+    // Asking for a delivery update before the estimated date does not require searching for a missing package.
+    if (!input.looked && !early) {
+      return {
+        ...common, outcome: 'look', offerTemplate: false, steps: entity.look_steps || defaultLookSteps(), template: null,
+        headline: 'Before any claim, check the places a package often ends up — and tick the list to confirm you have looked.',
+      };
+    }
+    const marked = input.deliveryScanConfirmed !== undefined ? input.deliveryScanConfirmed : input.scanStatus === 'delivered';
+    if (contactedOn && asOf >= caseOpens) {
+      const when = input.signature ? 'signature' : 'first_contact';
+      const template = marked && !input.signature ? etsyMarkedTemplate(entity, when, fields) : pickTemplate(entity, when, fields);
+      return { ...common, outcome: 'ready', offerTemplate: !!template, template, escalateOn: null,
+        headline: readyHeadline(entity, deadline) };
+    }
+    const when = early ? 'delivery_update' : 'seller_contact';
+    let template = !early && marked ? etsyMarkedTemplate(entity, when, fields) : pickTemplate(entity, when, fields);
+    if (early && template) {
+      template = { ...template, body: template.body.replace('\n\nThank you,', '\n\nThe estimated delivery date is ' + fmtDate(waitAnchor) + '.\n\nThank you,') };
+    }
+    const headline = contactedOn
+      ? 'Wait until ' + fmtDate(caseOpens) + ' before opening an Etsy case. Follow the date Etsy shows on your order.'
+      : 'Message the seller on Etsy now. Only opening a case has to wait for Etsy’s dates.';
+    return { ...common, outcome: 'contact_seller', offerTemplate: !!template, template, headline };
+  }
 
   if (stillWaiting) {
     return {
@@ -150,6 +187,12 @@ export function evaluate(input = {}, table, opts = {}) {
     escalateOn,
     headline: readyHeadline(entity, deadline),
   };
+}
+
+function etsyMarkedTemplate(entity, when, fields) {
+  const id = when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked';
+  const templates = entity.templates.filter(t => t.id === id);
+  return pickTemplate({ ...entity, templates }, when, fields);
 }
 
 function anchorField(anchor) {

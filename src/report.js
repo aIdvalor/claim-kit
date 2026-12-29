@@ -98,6 +98,11 @@ export function categoryLabel(input = {}) {
   return `${entity}${carrier}, ${problem}`;
 }
 
+// The main page stores Etsy's estimated delivery date in deliveredDate.
+function etsyPlanInput(a, input) {
+  return a.entityId === 'etsy' ? { ...input, estimatedDeliveryDate: input.deliveredDate || input.estimatedDeliveryDate } : input;
+}
+
 function firstStep(a, input, table, asOf) {
   if (a.kind === 'not_yet') return a.why;
   if (a.kind === 'invalid') return a.why || 'Check the date, then try again.';
@@ -106,6 +111,7 @@ function firstStep(a, input, table, asOf) {
   if (a.kind === 'wait' && a.held) return `Wait until ${shortDate(a.held)}, then contact ${a.name}.`;
   if (a.kind === 'rule' || !a.dateKnown || a.dateApprox) return a.h1 + (a.dateLine && a.dateLine.state === 'rule' ? ' The published rule is below.' : '');
   if (a.kind === 'ready' || a.kind === 'damaged') {
+    if (a.entityId === 'etsy' && a.caseOpens) return a.h1;
     const plan = buildPlan({ ...input, looked: true, entityId: a.entityId }, table, asOf);
     const first = plan && plan.rows && plan.rows[0] ? plan.rows[0].text : null;
     if (first) return first;
@@ -130,6 +136,10 @@ function deadlineItems(a, input, table, asOf) {
     const text = (a.dateLine && a.dateLine.text) || a.ruleText;
     if (text) items.push({ key: 'rule', label: 'Published rule', date: null, text, state: 'rule' });
     return items;
+  }
+  if (a.entityId === 'etsy' && (a.caseOpens || a.kind === 'closed') && input.problem !== 'damaged') {
+    const plan = buildPlan({ ...etsyPlanInput(a, input), looked: true, entityId: a.entityId }, table, asOf);
+    return plan.rows.slice(0, 3).map(r => ({ key: r.date || r.key, label: r.key, date: r.date || null, text: r.text, state: r.state }));
   }
   if (a.held && asOf < a.held) {
     items.push({ key: 'wait', label: `Wait until ${shortDate(a.held, false)}`, date: a.held, text: `Then contact ${a.name}`, state: 'wait' });

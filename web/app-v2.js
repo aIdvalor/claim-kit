@@ -54,7 +54,7 @@ function answered(step) {
   switch (step) {
     case 1: return S.buy && S.buy !== 'unsure' && (S.buy !== 'self' || !!S.carrier) ? '' : S.buy === 'unsure' ? 'Pick where you bought it to continue' : S.buy === 'self' ? 'Pick who carried it' : 'Pick one to continue';
     case 2: if (!S.scan) return 'Pick one to continue'; if (S.scan !== 'delivered') return ''; if (!S.sig) return 'Answer the signature question'; if (entityId() === 'ups' && !S.dest) return 'Pick where it was left'; return '';
-    case 3: if (!S.date) return 'Add the date to continue'; if (S.date > S.asOf) return 'That date is after today'; return '';
+    case 3: if (!S.date) return 'Add the date to continue'; if (S.date > S.asOf && entityId() !== 'etsy') return 'That date is after today'; return '';
     case 4: return '';
     case 5: return S.checked || ['chk-place', 'chk-people', 'chk-mail'].every(id => $('#' + id).checked) ? '' : 'Tick all 3, or skip';
     case 6: return '';
@@ -103,9 +103,11 @@ function paintTracking() {
     in_transit: 'It’s still on the way. Come back after the expected delivery date.',
     pickup_hold: 'Pick it up there first. Not there? Come back and choose “Delivered, but I can’t find it.”',
   }[S.scan];
-  S.softStop = msg || null;
-  $('#soft-stop').hidden = !msg;
-  $('#soft-stop-text').textContent = msg || '';
+  const etsyTransit = entityId() === 'etsy' && (S.scan === 'in_transit' || S.scan === 'out_for_delivery');
+  S.softStop = etsyTransit ? null : (msg || null);
+  const shown = etsyTransit ? 'You can message the Etsy seller now. Continue to add your estimated delivery date.' : msg;
+  $('#soft-stop').hidden = !shown;
+  $('#soft-stop-text').textContent = shown || '';
 }
 
 function paintDate() {
@@ -114,7 +116,8 @@ function paintDate() {
   $('#date-label').textContent = q.label;
   $('#date-body').textContent = `${e.name} counts your deadline from this date, so it’s the only one we need.`;
   $('#contacted-wrap').hidden = !e.requires_seller_contact;
-  $('#date-main').value = S.date; $('#date-main').max = S.asOf;
+  $('#date-main').value = S.date;
+  if (id === 'etsy') $('#date-main').removeAttribute('max'); else $('#date-main').max = S.asOf;
   $('#today-text').textContent = shortDate(S.asOf);
   $('#asof').value = S.asOf;
   $('#date-why').textContent = id === 'usps'
@@ -141,7 +144,7 @@ function paintPlan() {
   const ics = $('#ics');
   ics.hidden = !pl.deadline || pl.kind === 'closed';
   if (pl.deadline && pl.kind !== 'closed') {
-    const text = buildIcs({ date: pl.deadline, title: `Deadline: contact ${e.name} about a missing package`, description: `${pl.rows.map(r => `${r.key}: ${r.text}`).join('\n')}\nRule checked ${e.last_verified}: ${e.source_url}\nNot legal advice.`, url: e.source_url, uid: `claimkit-${e.id}-${pl.deadline}@local` });
+    const text = buildIcs({ date: pl.deadline, title: e.id === 'etsy' ? 'Deadline: open an Etsy case' : `Deadline: contact ${e.name} about a missing package`, description: (e.id === 'etsy' ? 'Follow the date Etsy shows on your order.' + '\n' : '') + `${pl.rows.map(r => `${r.key}: ${r.text}`).join('\n')}\nRule checked ${e.last_verified}: ${e.source_url}\nNot legal advice.`, url: e.source_url, uid: `claimkit-${e.id}-${pl.deadline}@local` });
     if (ics.dataset.url) URL.revokeObjectURL(ics.dataset.url);
     ics.dataset.url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
     ics.href = ics.dataset.url; ics.dataset.ics = text;
@@ -154,6 +157,10 @@ function whyText(pl, i) {
   const e = pl.entity, o = pl.out;
   const parts = [];
   if (e.id === 'usps') parts.push(`USPS counts from the mailing date${i.shippedDate ? `, ${fmtDate(i.shippedDate)}` : ''}: a Missing Mail search can start 7 days after mailing, an insurance claim after 15 days, and claims close after 60 days.`);
+  else if (e.id === 'etsy' && o.caseOpens) {
+    parts.push(e.steps[1].detail);
+    parts.push(e.steps[2].detail.split(' Refunds processed')[0]);
+  }
   else if (o.deadline) parts.push(`${e.name}’s deadline is ${fmtDate(o.deadline)}, counted from the date you entered.`);
   parts.push(`Checked ${e.last_verified} on the official page.`);
   return parts.join(' ');
@@ -298,7 +305,7 @@ document.addEventListener('change', ev => {
   if (t.name === 'dest') S.dest = t.value;
   if (t.id === 'date-main') S.date = t.value;
   if (t.id === 'contacted') S.contacted = t.value;
-  if (t.id === 'asof' && t.value) { S.asOf = t.value; $('#today-text').textContent = shortDate(S.asOf); $('#date-main').max = S.asOf; }
+  if (t.id === 'asof' && t.value) { S.asOf = t.value; $('#today-text').textContent = shortDate(S.asOf); if (entityId() === 'etsy') $('#date-main').removeAttribute('max'); else $('#date-main').max = S.asOf; }
   if (t.type === 'checkbox') paintChecks();
   paintBar();
 });

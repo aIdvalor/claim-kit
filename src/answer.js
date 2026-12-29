@@ -92,11 +92,32 @@ function why(e) {
 function ruleText(e) {
   const n = e.claim_window_days != null ? `${e.claim_window_days} days` : `${e.claim_window_months} months`;
   const of = ANCHOR_PHRASE[e.claim_window_anchor];
+  if (e.id === 'amazon' && !(typeof e.wait_hours === 'number' && e.wait_hours > 0)) return 'Check Amazon’s page before you start. Contact within ' + n + ' of the expected delivery date.';
   if (e.id === 'amazon') return `Give it ${e.wait_hours} hours after it’s marked delivered. Contact within ${n} of the expected delivery date.`;
   if (e.id === 'ebay') return `Message the seller within 30 days of the estimated or actual delivery date. If they don’t fix it, you can ask eBay to step in 3 business days later.`;
-  if (e.id === 'etsy') return `Message the seller with Help with order first. If they don’t fix it, you can open a case 48 hours later, until 30 days from the estimated delivery date.`;
+  if (e.id === 'etsy') return `Message the seller with Help with order first. You can do this now. For an item you have not received, wait ${e.non_delivery_case ? e.non_delivery_case.days_after_estimated_delivery : 7} days after the maximum estimated delivery date and 48 hours after that message, whichever ends later. The earlier deadline is ${n} from the estimated delivery date. Follow the date Etsy shows on your order.`;
   return `File within ${n} of ${of}.`;
 }
+function waitReason(e) {
+  if (typeof e.wait_hours === 'number' && e.wait_hours > 0) {
+    return e.name + ' says a package can be marked delivered up to ' + e.wait_hours + ' hours before it arrives.';
+  }
+  if (e.id === 'ebay') return 'eBay lets you report an item that has not arrived once the estimated or actual delivery date has passed.';
+  const anchor = ANCHOR_PHRASE[e.wait_anchor];
+  return anchor
+    ? e.name + '’s process starts from ' + anchor + '. Check ' + e.name + '’s page before you start.'
+    : 'Check ' + e.name + '’s page to see when you can start.';
+}
+
+const ETSY_ORDER_DATE = 'Follow the date Etsy shows on your order.';
+function etsyMessage(e, when, i, asOf, channel, estimated) {
+  const m = message(e, when, i, asOf, channel);
+  if (m && when === 'delivery_update' && estimated) {
+    m.body = m.body.replace('\n\nThank you,', '\n\nThe estimated delivery date is ' + fmtDate(estimated) + '.\n\nThank you,');
+  }
+  return m;
+}
+
 const DAMAGE_TIP = 'Keep the item and the box. Take photos before you send this.';
 const USPS_NEED_SHIPPED = 'A Missing Mail search can start 7 days after mailing. For most insured mail, file the claim between 15 and 60 days after mailing.';
 const WALMART_WHY = 'If a carrier shipped the package, Walmart asks you to wait 2 business days. If Walmart delivered it to your door, check the delivery photo, then chat.';
@@ -123,6 +144,9 @@ export function answer(i, table, asOf) {
   // The conservative date is for "by about" only — don't write it into the draft as a fact.
   const undated = answerInner({ ...i, deliveredDate: undefined, dateSource: 'guess' }, table, asOf);
   if (undated.message) soft.message = undated.message;
+  if (i.entityId === 'etsy' && i.problem !== 'damaged' && a.caseOpens && i.contactedSellerOn) {
+    soft.h1 = 'Check the date on your Etsy order';
+  }
   return soft;
 }
 
@@ -134,11 +158,14 @@ function answerInner(i, table, asOf) {
   const carrierId = i.carrierId !== undefined ? i.carrierId : (CARRIERS.includes(i.entityId) && i.entityId !== 'amazon' ? i.entityId : null);
   const base = { entityId: i.entityId, name, carrierId, carrier: carrierId ? NAMES[carrierId] : null, routeNote: routeNote(e, i.entityId, carrierId, name),
     source: e ? { url: e.source_url, lastVerified: e.last_verified } : null, dateSource: i.dateSource || 'given', dateKnown: !!i.deliveredDate, dateLabel: dateLabel(e), tip: null, reminders: [],
-    expectedDeliveryDate: exactExpected(i) ? i.expectedDeliveryDate : null, ruleText: e ? ruleText(e) : null };
+    expectedDeliveryDate: exactExpected(i) ? i.expectedDeliveryDate : null, ruleText: e ? (e.id === 'etsy' && i.problem === 'damaged' ? 'Check Etsy’s page for damage rules' : ruleText(e)) : null };
   const rem = (kind, date, title) => date && isIsoDate(date) && date >= asOf ? { kind, date, title, url: e ? e.file_url || e.source_url : '' } : null;
   const done = a => { a.reminders = a.reminders.filter(Boolean); a.ics = a.reminders[0] || null; return a; };
 
-  if (i.scanStatus && i.scanStatus !== 'delivered') {
+  const etsyMissing = e && e.id === 'etsy' && !!e.non_delivery_case && i.problem !== 'damaged'
+    && !['not_as_described', 'late_arrival'].includes(i.problem);
+  const etsyTransit = etsyMissing && (i.scanStatus === 'in_transit' || i.scanStatus === 'out_for_delivery');
+  if (i.scanStatus && i.scanStatus !== 'delivered' && !etsyTransit) {
     const pickup = i.scanStatus === 'pickup_hold';
     return done({ ...base, kind: 'not_yet', h1: pickup ? 'It’s waiting at a pickup point' : 'It isn’t marked delivered yet',
       why: pickup ? 'Pick it up, or ask the location to confirm it is still there.' : 'Tracking still shows it on the way. Come back after the expected delivery date.', message: null, dateLine: null });
@@ -180,17 +207,26 @@ function answerInner(i, table, asOf) {
   // Amazon: 48h wait is from marked-delivered; the 30-day contact window is only from an expected delivery date.
   if (e.id === 'amazon') return done(amazonAnswer(e, i, asOf, base, rem, firstChannel, sig));
   // Delivered-anchored rows with no known date: the rule, no exact deadline, no reminder.
+  if (etsyMissing && !i.deliveredDate) {
+    return done({ ...base, kind: 'rule', h1: i.contactedSellerOn ? 'Check the date on your Etsy order' : VERB.etsy + ' now',
+      why: etsyReason(e), dateLine: { text: ruleText(e), state: 'rule', usesDelivered: true },
+      source: { ...base.source, additionalUrl: e.non_delivery_case.source_url },
+      message: etsyMessage(e, 'delivery_update', i, asOf, SELLER_CHANNEL.etsy, null) });
+  }
   if (e.claim_window_anchor !== 'shipped' && !i.deliveredDate) {
     return done({ ...base, kind: 'rule', h1: VERB[e.id], why: why(e), dateLine: { text: ruleText(e), state: 'rule', usesDelivered: true },
       message: message(e, e.requires_seller_contact ? 'seller_contact' : sig, i, asOf, firstChannel) });
   }
 
-  const p = buildPlan({ ...i, estimatedDeliveryDate: i.deliveredDate, scanStatus: 'delivered' }, table, asOf);
+  const p = buildPlan({ ...i, estimatedDeliveryDate: i.deliveredDate, scanStatus: etsyTransit ? i.scanStatus : 'delivered' }, table, asOf);
   const o = p.out;
   if (o.outcome === 'invalid_input') return done({ ...base, kind: 'invalid', h1: 'Check the date', why: o.headline, message: null, dateLine: null });
   const usesDelivered = e.claim_window_anchor !== 'shipped';
   const left = n => n === 0 ? 'last day' : `${n} day${n === 1 ? '' : 's'} left`;
 
+  if (etsyMissing && (o.caseOpens || o.outcome === 'closed')) {
+    return done(etsyAnswer(e, i, asOf, base, rem, o));
+  }
   if (o.outcome === 'closed') {
     return done({ ...base, kind: 'closed', h1: `${name}’s deadline passed on ${shortDate(o.deadline)}`, why: `You can still contact ${name} directly.`,
       dateLine: { text: `Deadline was ${shortDate(o.deadline)}`, state: 'closed', usesDelivered }, message: null, deadline: o.deadline });
@@ -205,7 +241,7 @@ function answerInner(i, table, asOf) {
   }
   if (o.outcome === 'wait') {
     return done({ ...base, kind: 'wait', h1: `Wait until ${shortDate(o.waitUntil)}, then ${VERB[e.id].replace(/^C/, 'c')}`,
-      why: `${name} says a package can be marked delivered up to ${e.wait_hours} hours before it arrives.`,
+      why: waitReason(e),
       dateLine: { text: `Then contact by ${shortDate(o.deadline)} · ${left(daysBetween(asOf, o.deadline))}`, state: 'wait', usesDelivered },
       message: message(e, sig, i, asOf, firstChannel), held: o.waitUntil, deadline: o.deadline,
       reminders: [rem('contact', o.waitUntil, `Contact ${name} about the missing package`), rem('deadline', o.deadline, `${name}: last day to ask for help`)] });
@@ -235,6 +271,63 @@ function answerInner(i, table, asOf) {
     reminders: [rem('deadline', d, `${name}: deadline for the missing package`)] });
 }
 
+function etsyReason(e) {
+  return 'Etsy asks you to message the seller first through Help with order. For an item you have not received, Etsy’s seller help page says to wait '
+    + e.non_delivery_case.days_after_estimated_delivery
+    + ' days after the maximum estimated delivery date and 48 hours after that message. Etsy’s buyer help page lists only the estimated delivery date and 48 hours, so this tool uses the longer wait.';
+}
+
+/** Etsy: the seller can be messaged now; only a non-delivery case waits for both periods. */
+function etsyAnswer(e, i, asOf, base, rem, o) {
+  const deadline = o.deadline;
+  const source = { ...base.source, additionalUrl: e.non_delivery_case.source_url };
+  if (o.outcome === 'closed') {
+    return { ...base, source, kind: 'closed', h1: 'Etsy’s deadline passed on ' + shortDate(deadline), why: 'You can still contact Etsy directly.',
+      tip: ETSY_ORDER_DATE, dateLine: { text: 'Deadline was ' + shortDate(deadline), state: 'closed', usesDelivered: true }, deadline, message: null };
+  }
+  const contacted = !!i.contactedSellerOn;
+  const ready = o.outcome === 'ready';
+  const opens = o.caseOpens;
+  const marked = i.deliveryScanConfirmed !== undefined ? i.deliveryScanConfirmed : i.scanStatus === 'delivered';
+  let h1, text, when, channel;
+  if (ready) {
+    h1 = 'Open an Etsy case by ' + shortDate(deadline);
+    text = 'You can open a case now · Last day ' + shortDate(deadline);
+    when = i.signature ? 'signature' : 'first_contact';
+    channel = STEP_IN_CHANNEL.etsy;
+  } else {
+    h1 = contacted ? 'Give the Etsy seller time to respond' : VERB.etsy + ' now';
+    if (opens > deadline) {
+      h1 = contacted ? 'Check the dates on your Etsy order' : VERB.etsy + ' now';
+      text = 'The 48-hour wait ' + (contacted ? 'after your message' : 'if you message today') + ' ends after the deadline on ' + shortDate(deadline) + '. Check with Etsy before opening a case.';
+    } else if (contacted) {
+      text = 'Wait until ' + shortDate(opens) + ' to open a case · Last day ' + shortDate(deadline);
+    } else {
+      text = 'If you message the seller today, a case opens ' + shortDate(opens) + ' · Last day ' + shortDate(deadline);
+    }
+    when = asOf <= i.deliveredDate ? 'delivery_update' : 'seller_contact';
+    channel = SELLER_CHANNEL.etsy;
+  }
+  const contactReminder = !ready && opens <= deadline
+    ? rem('contact', opens, 'Check your Etsy order before opening a case if the seller has not fixed it')
+    : null;
+  const deadlineReminder = rem('deadline', deadline, 'Etsy: last day to open a non-delivery case');
+  for (const r of [contactReminder, deadlineReminder]) {
+    if (!r) continue;
+    r.description = 'Etsy non-delivery cases need ' + e.non_delivery_case.days_after_estimated_delivery
+      + ' days after the maximum estimated delivery date and 48 hours after a Help with order message to the seller. '
+      + ETSY_ORDER_DATE + ' Made by Claim kit on this device.';
+    if (r.kind === 'contact') r.label = 'Remind me when an Etsy case may open';
+  }
+  const draftEntity = marked && (when === 'seller_contact' || when === 'first_contact') && e.templates.some(t => t.id === (when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked'))
+    ? { ...e, templates: e.templates.filter(t => t.id === (when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked')) } : e;
+  return { ...base, source, kind: 'ready', h1, why: etsyReason(e), tip: ETSY_ORDER_DATE,
+    dateLine: { text, state: opens > deadline ? 'urgent' : ready ? 'ready' : 'wait', usesDelivered: true },
+    message: etsyMessage(draftEntity, when, i, asOf, channel, i.deliveredDate),
+    held: null, caseOpens: opens, deadline,
+    reminders: [contactReminder, deadlineReminder] };
+}
+
 /** Amazon: 48h wait from marked-delivered; 30-day contact-by only from an expected delivery date. */
 function amazonAnswer(e, i, asOf, base, rem, firstChannel, sig) {
   const marked = isIsoDate(i.deliveredDate) ? i.deliveredDate : null;
@@ -256,7 +349,7 @@ function amazonAnswer(e, i, asOf, base, rem, firstChannel, sig) {
   }
   if (waiting) {
     return { ...base, kind: 'wait', h1: `Wait until ${shortDate(waitUntil)}, then contact Amazon`,
-      why: `${e.name} says a package can be marked delivered up to ${e.wait_hours} hours before it arrives.`,
+      why: waitReason(e),
       dateLine: { text: deadline ? `Then contact by ${shortDate(deadline)} · ${left(daysBetween(asOf, deadline))}` : rule, state: deadline ? 'wait' : 'rule', usesDelivered: true },
       message: msg, held: waitUntil, deadline, ruleText: rule,
       reminders: [rem('contact', waitUntil, `Contact ${e.name} about the missing package`), rem('deadline', deadline, `${e.name}: last day to ask for help`)] };
@@ -284,6 +377,15 @@ function walmartLike(e, i, asOf, base, rem) {
 
 /** "2–3 days ago" is a range: keep the published rule, label any computed date "by about" / "until about", no calendar event. */
 function softenApprox(a, asOf) {
+  if (a.entityId === 'etsy' && a.kind === 'damaged') {
+    const text = 'Check Etsy’s page for damage rules';
+    return { ...a, ruleText: text, dateLine: { ...a.dateLine, text, state: 'rule' }, held: null, reminders: [], ics: null, dateApprox: true, dateKnown: true };
+  }
+  if (a.entityId === 'etsy' && a.caseOpens) {
+    return { ...a, kind: 'rule', h1: VERB.etsy,
+      dateLine: { text: a.ruleText + ' Open a case by about ' + shortDate(a.deadline) + '.', state: 'rule', usesDelivered: true },
+      held: null, caseOpens: null, deadline: null, reminders: [], ics: null, dateApprox: true, dateKnown: true };
+  }
   const about = a.held && asOf < a.held ? a.held : a.deadline;
   const prep = a.held && asOf < a.held ? 'Until about' : 'By about';
   const rule = a.ruleText || (a.dateLine && a.dateLine.state === 'rule' ? a.dateLine.text : null);

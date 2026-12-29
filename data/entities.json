@@ -429,7 +429,7 @@
       "kind": "marketplace",
       "name": "Etsy",
       "has_published_claim_path": true,
-      "wait_hours": 0,
+      "wait_hours": 168,
       "wait_anchor": "estimated_delivery",
       "claim_window_days": 30,
       "claim_window_months": null,
@@ -437,19 +437,19 @@
       "start_with": "marketplace",
       "requires_seller_contact": true,
       "seller_contact_wait_hours": 48,
-      "next_step_headline": "Your next step is to contact the seller through Etsy's Help with order, then open a case after 48 hours if needed.",
+      "next_step_headline": "You can open a non-delivery case with Etsy.",
       "steps": [
         {
           "title": "Send a Help with order message to the seller first",
-          "detail": "Etsy requires this before a case can be opened."
+          "detail": "You can message the seller now, even before the estimated delivery date. Etsy requires this before a case can be opened."
         },
         {
-          "title": "Open a case only when both conditions are met",
-          "detail": "The estimated delivery date provided at purchase has passed, and 48 hours have passed since you sent the seller a Help with order request. A case opened for non-delivery is for an item you did not receive."
+          "title": "Open a non-delivery case only when both waits are over",
+          "detail": "Etsy's seller help page says a non-delivery case must wait 7 or more days after the maximum estimated delivery date. The buyer must also wait 48 hours after sending the seller a Help with order message. The buyer help page says only that the estimated delivery date has passed, plus 48 hours. Follow the date Etsy shows on your order."
         },
         {
           "title": "Watch the 30-day limit",
-          "detail": "Etsy's how-to page says you have until 30 days from your order's estimated delivery date to open a case. Refunds processed by Etsy must take place within 180 days of the transaction date, which is a separate, longer limit."
+          "detail": "Etsy's buyer help page gives 30 days from the estimated delivery date. Its seller help page gives 30 days once the buyer is eligible. This tool shows the earlier date. Follow the dates Etsy shows on your order. Refunds processed by Etsy must take place within 180 days of the transaction date, which is a separate, longer limit."
         }
       ],
       "look_steps": [
@@ -468,22 +468,40 @@
       ],
       "templates": [
         {
+          "id": "etsy-delivery-update",
+          "when": "delivery_update",
+          "subject": "Help with order: delivery update, order [order]",
+          "body": "Hello,\n\nI am writing about Etsy order [order], tracking [tracking]. Could you please send me an update on its delivery?\n\nThank you,\n[name]"
+        },
+        {
           "id": "etsy-seller",
           "when": "seller_contact",
           "subject": "Help with order: item not received, order [order]",
-          "body": "Hello,\n\nI am writing about Etsy order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date], and tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, and I have not received the item.\n\nI am sending this Help with order message to ask for an update, a replacement, or a refund. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI am writing about Etsy order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date], and I have not received the item.\n\nPlease let me know how we can resolve this.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "etsy-seller-marked",
+          "when": "seller_contact",
+          "subject": "Help with order: item not received, order [order]",
+          "body": "Hello,\n\nI am writing about Etsy order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, but I have not received it.\n\nPlease let me know how we can resolve this.\n\nThank you,\n[name]"
         },
         {
           "id": "etsy-first",
           "when": "first_contact",
           "subject": "Open a case: item not received, order [order]",
-          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order] (tracking [tracking]) and more than 48 hours have passed without a resolution. The estimated delivery date was [estimated_delivery_date]. Tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, my mailbox, with household members, and with neighbors or building staff, and I have not received the item.\n\nI would like to open a non-delivery case under Etsy's published process. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order] (tracking [tracking]) and at least 48 hours have passed without a resolution. The estimated delivery date was [estimated_delivery_date]. I have not received the item.\n\nI would like to open a non-delivery case under Etsy's published process.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "etsy-first-marked",
+          "when": "first_contact",
+          "subject": "Open a case: item not received, order [order]",
+          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order] (tracking [tracking]) and at least 48 hours have passed without a resolution. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, but I have not received it.\n\nI would like to open a non-delivery case under Etsy's published process.\n\nThank you,\n[name]"
         },
         {
           "id": "etsy-signature",
           "when": "signature",
           "subject": "Open a case: item not received (signature recorded), order [order]",
-          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order], and more than 48 hours have passed. Tracking shows delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location and asked household members and neighbors or building staff, including anyone who might have signed, and I have not received the item.\n\nI understand a signature may be treated as evidence of delivery. I would like to open a non-delivery case, and I am stating only what I can see and what I have checked.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI contacted the seller through Help with order about Etsy order [order], and at least 48 hours have passed. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, and a signature is recorded. I have not received the item.\n\nI understand a signature may be treated as evidence of delivery. I would like to open a non-delivery case.\n\nThank you,\n[name]"
         }
       ],
       "exclusions": [
@@ -499,16 +517,24 @@
         "url": "https://help.etsy.com/hc/en-us/articles/7471925990807-Etsy-s-Purchase-Protection-Program"
       },
       "source_check": {
-        "fetched_on": "2026-11-23",
+        "fetched_on": "2026-12-29",
         "wait_and_deadline_found_on_page": true,
-        "note": "How to Open a Case: estimated delivery date must have passed, plus 48 hours after a Help with order message; a case can be opened until 30 days from the estimated delivery date. This is not eBay's 3/21 business-day step-in window."
+        "note": "How to Open a Case: estimated delivery date must have passed, plus 48 hours after a Help with order message; a case can be opened until 30 days from the estimated delivery date. How to Resolve a Case from a Buyer: non-delivery cases must wait 7+ days after the maximum estimated delivery date; once eligible, buyers have 30 days. The tool uses the longer non-delivery wait and the earlier deadline."
       },
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-29",
       "status": "verified",
       "open_questions": [
         "The legal Cases Policy page timed out when fetched on 2026-11-16. Dates in this row come from the How to Open a Case help article and the Purchase Protection Program article, both fetched the same day."
       ],
-      "notes": "Case eligibility, checked 2026-11-16: estimated delivery date has passed, and 48 hours have passed since a Help with order message. The on-page callout says the case remains available until 30 days from the estimated delivery date."
+      "notes": "Checked 2026-12-29: Etsy's two help pages differ. For non-delivery, use 7 days after the maximum estimated delivery date and 48 hours after the Help with order message, whichever ends later. End date: 30 days from the estimated delivery date, the earlier of the two published deadlines. Follow the dates Etsy shows on the order. Etsy says a non-delivery case may close automatically when tracking shows delivery to the address on the receipt.",
+      "non_delivery_case": {
+        "days_after_estimated_delivery": 7,
+        "applies_to": "Items the buyer has not received, whether or not tracking shows delivered. Not for damaged or not-as-described items.",
+        "source_url": "https://help.etsy.com/hc/en-us/articles/360016126873-How-to-Resolve-a-Case-from-a-Buyer",
+        "buyer_source_url": "https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case",
+        "checked_on": "2026-12-29",
+        "seller_deadline": "Etsy's seller help page says buyers have 30 days once eligible. The tool keeps the earlier date: 30 days from the estimated delivery date."
+      }
     }
   ],
   "contact_rows_note": "Rows with a verified contact path and wait but no published claim window. Not used by src/claim.js; read only by src/answer.js (v3.1).",

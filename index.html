@@ -22,7 +22,7 @@
   <section id="s1" aria-labelledby="h1-1">
   <div class="hero">
     <div class="hero-main">
-    <button type="button" class="proof term" data-tip="tt-checked" aria-describedby="tt-checked"><span class="proof-dot" aria-hidden="true"></span>Claim rules checked Nov 2026</button>
+    <button type="button" class="proof term" data-tip="tt-checked" aria-describedby="tt-checked"><span class="proof-dot" aria-hidden="true"></span>Claim rules checked Nov–Dec 2026</button>
     <h1 id="h1-1" tabindex="-1">Says delivered, but it isn’t here?</h1>
     <p class="payoff">Paste a tracking or order number. Get who to contact, your deadline, and a message ready to send.</p>
     <form id="f1" novalidate>
@@ -152,6 +152,7 @@
         <dt>Why this order of contact?</dt><dd id="faq-who"></dd>
         <dt>Where do the dates come from?</dt><dd>From each company’s official page, checked on the date in the source line. We never send your number anywhere.</dd>
         <dt>Bought on Amazon, eBay or Etsy, but USPS delivered it?</dt><dd>Pick the marketplace under “Bought from”. Its rules usually come first.</dd>
+        <dt>When can I contact an Etsy seller?</dt><dd>Now, through Help with order. For an item you have not received, this tool waits 7 days after the maximum estimated delivery date and 48 hours after that message before suggesting a case. It shows the deadline as 30 days from the estimated delivery date. Etsy’s help pages give different dates, so follow the date Etsy shows on your order. <a href="method.html">See how these dates are sourced</a>.</dd></dt>
         <dt>Is this legal advice?</dt><dd>No. It points you to each company’s own process.</dd>
       </dl>
     </details>
@@ -161,14 +162,14 @@
     <div class="tt" role="tooltip" id="tt-private">Free. Stays on this device. We never send your number anywhere.</div>
     <div class="tt" role="tooltip" id="tt-who">Bought on Amazon, eBay or Etsy, but USPS delivered it? Pick the marketplace under “Bought from”. Its rules usually come first.</div>
     <div class="tt" role="tooltip" id="tt-sample">This is a made-up example, not a live deadline. Sample numbers are invented and never belong to a real package.</div>
-    <div class="tt" role="tooltip" id="tt-checked">Claim windows last checked 16–23 Nov 2026, from each company’s official page.</div>
+    <div class="tt" role="tooltip" id="tt-checked">Claim windows checked 16–23 Nov 2026; Etsy rechecked 29 Dec 2026, from each company’s official page.</div>
     <div class="tt" role="tooltip" id="tt-dates">From each company’s official page, checked on the date in the source line.</div>
   </div>
   <details class="pm more-d" id="pm"><summary class="pm-h" id="pm-h">PM notes</summary>
     <ul class="pm-grid">
       <li><span class="pm-k">Target user</span><span class="pm-v">A shopper whose tracking says delivered, but the package isn’t there.</span></li>
       <li><span class="pm-k">What I cut</span><span class="pm-v">Filing, logins and uploads. Six carrier and store rules checked against official pages, plus a Walmart contact path.</span></li>
-      <li><span class="pm-k">Guardrail and eval</span><span class="pm-v">A guessed date never becomes an exact deadline. 96 unit tests in the repo.</span></li>
+      <li><span class="pm-k">Guardrail and eval</span><span class="pm-v">A guessed date never becomes an exact deadline. 107 unit tests in the repo.</span></li>
       <li><span class="pm-k">Design target</span><span class="pm-v">Three actions to a ready-to-send draft: paste, see who to contact, copy. Checked by an automated test on desktop and a 390px-wide screen.</span></li>
     </ul>
     <p class="author">Built by Vladyslav Ilchenko, PM · <a href="https://github.com/aIdvalor/claim-kit">GitHub</a> · <a href="https://www.linkedin.com/in/vladyslav-ilchenko/">LinkedIn</a></p>

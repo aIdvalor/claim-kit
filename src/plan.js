@@ -54,7 +54,17 @@ export function buildPlan(input, table, asOf) {
   } else {
     rows.push({ key: 'Do now', text: FIRST[e.id], date: asOf, state: rowState(asOf, null, deadline) });
   }
-  if (e.requires_seller_contact) {
+  if (e.id === 'etsy' && out.caseOpens) {
+    const opens = out.caseOpens;
+    if (input.contactedSellerOn) rows[rows.length - 1] = { key: shortDate(input.contactedSellerOn, false), text: 'Seller messaged through Help with order', date: input.contactedSellerOn, state: 'ready' };
+    if (opens > deadline) {
+      rows.push({ key: 'Check your order', text: 'The 48-hour wait after messaging the seller ends after this deadline', date: null, state: 'closed' });
+    } else {
+      rows.push({ key: asOf < opens ? 'Opens ' + shortDate(opens, false) : 'Do now',
+        text: asOf < opens && !input.contactedSellerOn ? 'Open an Etsy case, if you message the seller today' : ESCALATE.etsy,
+        date: opens, state: rowState(asOf, opens, deadline) });
+    }
+  } else if (e.requires_seller_contact) {
     const opens = out.outcome === 'contact_seller' ? out.waitUntil : null;
     rows.push({ key: opens ? `Opens ${shortDate(opens, false)}` : `After ${e.seller_contact_wait_business_days ? e.seller_contact_wait_business_days + ' business days' : (e.seller_contact_wait_hours || 48) + ' hours'}`, text: ESCALATE[e.id], date: opens, state: opens ? rowState(asOf, opens, deadline) : 'wait' });
   } else if (e.id === 'usps' && out.waitUntil && asOf < out.waitUntil) {
@@ -62,10 +72,26 @@ export function buildPlan(input, table, asOf) {
   }
   if (deadline) rows.push({ key: `${FINAL[e.id].by} ${shortDate(deadline, false)}`, text: FINAL[e.id].text, date: deadline, state: rowState(asOf, null, deadline) });
 
+  if (e.id === 'etsy' && out.outcome === 'closed' && e.non_delivery_case && input.problem !== 'damaged'
+      && !['not_as_described', 'late_arrival'].includes(input.problem)) {
+    for (const row of rows) {
+      row.state = 'closed';
+      if (row.key === 'Do now') { row.key = 'Closed'; row.date = null; }
+    }
+  }
+
   const daysLeft = deadline && verified && asOf <= deadline ? daysBetween(asOf, deadline) : null;
   let h1, sub = null, quiet = null, kind;
   if (out.outcome === 'closed') { kind = 'closed'; h1 = `${name}'s deadline passed on ${shortDate(deadline)}`; }
-  else if (out.outcome === 'wait') {
+  else if (e.id === 'etsy' && out.caseOpens) {
+    kind = 'open';
+    h1 = out.outcome === 'ready' ? 'You can open an Etsy case'
+      : input.contactedSellerOn ? 'Wait until ' + shortDate(out.caseOpens) + ' before opening an Etsy case'
+      : 'Message the seller on Etsy now';
+    if (out.caseOpens > deadline && input.contactedSellerOn) h1 = 'Check the dates Etsy shows on your order';
+    sub = 'Follow the date Etsy shows on your order.';
+    quiet = 'Deadline ' + shortDate(deadline, false);
+  } else if (out.outcome === 'wait') {
     kind = 'wait'; const n = daysBetween(asOf, out.waitUntil);
     h1 = e.id === 'usps' ? `You can file a USPS claim from ${shortDate(out.waitUntil)}` : `You can contact ${name} from ${shortDate(out.waitUntil)}`; sub = `${n} day${n === 1 ? '' : 's'} from now`;
     quiet = deadline ? `Deadline ${shortDate(deadline, false)}` : null;

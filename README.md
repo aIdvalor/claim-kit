@@ -34,7 +34,7 @@ Try the made-up UPS, Amazon, or tracking-page examples if you want to see a resu
 
 The table in `data/entities.json` has six verified rows: USPS, UPS, FedEx, Amazon, eBay and Etsy, plus a contact-only Walmart row. Each row has the published wait (if any), the claim window and its anchor date, who to start with, and the official page, with a last-checked date. I do not invent a wait when the official page doesn’t publish one.
 
-Claim windows were last checked on 16 Nov 2026. The USPS Missing Mail search wait (7 days from mailing) was re-checked on 20 Nov 2026. eBay, Etsy and Walmart were re-checked on 23 Nov 2026.
+Claim windows were last checked on 16 Nov 2026. The USPS Missing Mail search wait (7 days from mailing) was re-checked on 20 Nov 2026. eBay and Walmart were re-checked on 23 Nov 2026. Etsy was re-checked on 29 Dec 2026.
 
 | Entity | Wait used | Deadline used | Official page |
 | --- | --- | --- | --- |
@@ -43,8 +43,10 @@ Claim windows were last checked on 16 Nov 2026. The USPS Missing Mail search wai
 | FedEx | None published; report-missing asks you to confirm you looked | 9 months from shipment (lost / undelivered) | [File a claim](https://www.fedex.com/en-us/customer-support/claims.html) |
 | Amazon | 48 hours after a delivered scan | 30 days from the expected delivery date (only when that date is set; the US page could not be re-fetched on 23 Nov 2026, so last verified stays 16 Nov 2026) | [Missing package that shows as delivered](https://www.amazon.com/gp/help/customer/display.html?nodeId=GCU8BWGTQNJKQEBS) |
 | eBay | After the estimated or actual delivery date has passed; 3 business days before asking eBay to step in | Report window: 30 calendar days after the estimated or actual delivery date. Step-in: 3 to 21 business days after the report (verified 23 Nov 2026) | [Money Back Guarantee](https://www.ebay.com/help/policies/ebay-money-back-guarantee-policy/ebay-money-back-guarantee-policy?id=4210) |
-| Etsy | Estimated delivery date has passed, plus 48 hours after a Help with order message | 30 days from the estimated delivery date (verified 23 Nov 2026) | [How to Open a Case](https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case) |
+| Etsy | Message the seller through Help with order now. For an item you have not received, wait 7 days after the maximum estimated delivery date and 48 hours after that message, whichever ends later. Follow the date Etsy shows on your order. | 30 days from the estimated delivery date, the earlier of Etsy's two published deadlines (verified 29 Dec 2026) | [How to Open a Case](https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case), [How to Resolve a Case from a Buyer](https://help.etsy.com/hc/en-us/articles/360016126873-How-to-Resolve-a-Case-from-a-Buyer) |
 | Walmart (contact only) | Shipping orders: two business days after a delivered scan, then Chat with us. Delivery orders: check the photo, then chat. | None published | [Order not received](https://www.walmart.com/help/article/order-not-received/af24f9d61b5143d9973f95c9d5bc3140) |
+
+Etsy's two help pages differ for non-delivery. The [buyer page](https://help.etsy.com/hc/en-us/articles/5745586898199-How-to-Open-a-Case) says the estimated delivery date must have passed and gives 30 days from that date. The [seller page](https://help.etsy.com/hc/en-us/articles/360016126873-How-to-Resolve-a-Case-from-a-Buyer) requires 7 or more days after the maximum estimated delivery date and gives 30 days once the buyer is eligible. Both require the seller contact and 48 hours. Claim kit uses the longer wait and the earlier deadline. This 7-day rule does not apply to damaged items.
 
 Open questions stay on the row, not guessed: UPS and FedEx publish no numeric wait after a delivered scan; the eBay how-to page and the Etsy legal Cases Policy page timed out, so those two rows rely on the policy or help article that did fetch.
 
@@ -59,8 +61,8 @@ Open questions stay on the row, not guessed: UPS and FedEx publish no numeric wa
 ## Run it
 
 ```bash
-npm test                 # 96 unit tests
-npm run test:e2e         # v3 (131) + no-network (106) + deadline-report (68: axe at 390/1280, share, print, looks-off)
+npm test                 # 107 unit tests
+npm run test:e2e         # v3 (131) + no-network (106) + Etsy (28) + deadline-report (68: axe at 390/1280, share, print, looks-off)
 python3 -m http.server 8090   # then open http://localhost:8090 — paste a tracking number or try an example
 ```
 
