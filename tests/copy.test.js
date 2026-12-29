@@ -28,7 +28,7 @@ test('copy-v3: keeps', () => {
   assert.match(A({ entityId: 'ebay' }).why, /^eBay asks you to message the seller first, then wait 3 business days before it steps in\.$/);
   assert.equal(A({ entityId: 'store', order: '#1' }).dateLine.text, 'No deadline on file. Check the store’s help page.');
   assert.equal(A({ entityId: 'store', order: '#1' }).why, 'We don’t have the store’s rules on file. The store sold it, so start there.');
-  assert.match(A({ entityId: 'store', problem: 'damaged', order: '#1' }).message.body, /I have kept the item and the packaging, and I can send photos\.\n\nPlease let me know how to get a replacement or a refund\./);
+  assert.match(A({ entityId: 'store', problem: 'damaged', order: '#1' }).message.body, /It arrived damaged\.\n\nPlease let me know how to get a replacement or a refund\./);
   assert.match(html, /· Not legal advice\.<\/footer>/); assert.doesNotMatch(html + src, /premium|upgrade|paid plan|pricing/i);
 });
 

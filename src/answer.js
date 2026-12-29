@@ -2,6 +2,7 @@
 // it does not change their rules. Policy facts come only from data/entities.json.
 // No I/O, no network, no model. v3.2: Aristotle copy-v3.1-review + Napoleon UX (2026-11-23).
 import { evaluate, ebayTemplate, ebayMarked } from './claim.js';
+import { deliveryEvidence, supportedTemplate } from './delivery-draft.js';
 import { buildPlan, shortDate, daysBetween } from './plan.js';
 import { addDays, addMonths, addBusinessDays, addWaitHours, fmtDate, isIsoDate } from './dates.js';
 import { NAMES, CARRIERS } from './detect.js';
@@ -67,10 +68,34 @@ function message(e, when, i, asOf, channel) {
   const t = (e.templates || []).find(x => x.when === when) || (e.templates || []).find(x => x.when === 'first_contact');
   if (!t) return null;
   const f = fields(i, asOf);
-  return { subject: cleanDraft(fill(t.subject, f)), body: cleanDraft(fill(t.body, f)), url: e.file_url || e.source_url, channel };
+  const next = supportedTemplate(e, t, i, f, false, asOf).t;
+  let body = cleanDraft(fill(next.body, f));
+  if (!i.tracking) {
+    if (e.id === 'usps') body = body.replace('I am writing about an item with', 'I am writing about an item');
+    if (e.id === 'ups') body = body.replace('I am writing about UPS.', 'I am writing about a UPS package.');
+    if (e.id === 'fedex') body = body.replace('I am writing about FedEx,', 'I am writing about a FedEx package,').replace('I am writing about FedEx.', 'I am writing about a FedEx package.');
+  }
+  return { subject: cleanDraft(fill(next.subject, f)), body, url: e.file_url || e.source_url, channel };
 }
 // Generic messages for stores with no row, Walmart, and damage.
-function genericMessage(kind, name, i, channel) {
+function genericMessage(kind, name, i, channel, entity = null, asOf) {
+  const ref = i.order ? 'order ' + i.order : i.tracking ? 'the package with tracking ' + i.tracking : 'my order [order number]';
+  const ev = deliveryEvidence(entity, i);
+  const on = ev.deliveredDate ? ' on ' + fmtDate(ev.deliveredDate) : '';
+  const sched = ev.scheduledDate ? 'The scheduled delivery date ' + (asOf && ev.scheduledDate > asOf ? 'is ' : 'was ') + fmtDate(ev.scheduledDate) + '. ' : '';
+  const damage = ev.deliveredDate ? 'It was delivered' + on + ', but it arrived damaged.'
+    : ev.delivered ? 'Tracking shows the item as delivered, but it arrived damaged.' : 'It arrived damaged.';
+  const missing = ev.delivered
+    ? sched + 'Tracking shows it delivered' + on + ' to [delivery address], but I have not received it.'
+    : sched + 'I have not received the package.';
+  const middle = kind === 'damaged' ? damage : missing;
+  const request = kind === 'damaged' ? 'Please let me know how to get a replacement or a refund.'
+    : 'Please let me know how to get a replacement or a refund, or what you need from me.';
+  const body = ['Hello,', 'I am writing about ' + ref + '. ' + middle, request, 'Thank you,\n[your name]'].join('\n\n');
+  return { subject: kind === 'damaged' ? 'Damaged package, ' + ref : 'Missing package, ' + ref, body, url: null, channel };
+}
+
+function ebayGenericMessage(kind, name, i, channel) {
   const ref = i.order ? `order ${i.order}` : i.tracking ? `the package with tracking ${i.tracking}` : 'my order [order number]';
   const on = i.deliveredDate ? ` on ${fmtDate(i.deliveredDate)}` : '';
   const body = kind === 'damaged'
@@ -198,7 +223,8 @@ function answerInner(i, table, asOf) {
     const channel = CHANNEL[i.entityId] || (SELLER_CHANNEL[i.entityId]) || CHANNEL.store;
     const whyText = !e ? `We don’t have ${name}’s rules on file. ${Name} sold it, so start there.`
       : e.kind === 'carrier' ? why(e) : `${Name} sold it, so start there.`;
-    const draft = genericMessage(damaged ? 'damaged' : 'missing', name, i, channel);
+    const draft = e && e.id === 'ebay' ? ebayGenericMessage(damaged ? 'damaged' : 'missing', name, i, channel)
+      : genericMessage(damaged ? 'damaged' : 'missing', name, i, channel, e || null, asOf);
     if (damaged && e && e.id === 'ebay') {
       const knownDelivered = ebayMarked(i) && i.dateSource === 'page' && isIsoDate(i.deliveredDate);
       const damage = knownDelivered
@@ -386,7 +412,7 @@ function walmartLike(e, i, asOf, base, rem) {
     h1: waiting ? `Wait until ${shortDate(until)}, then chat with ${e.name}` : until ? `${VERB[e.id] || 'Contact ' + e.name} now` : VERB[e.id] || `Contact ${e.name}`,
     why: WALMART_WHY, held: waiting ? until : null, ruleText: WALMART_RULE,
     dateLine: { text: until ? `No deadline on file. Check ${e.name}’s help page.` : WALMART_RULE, state: 'rule', usesDelivered: true },
-    message: genericMessage('missing', e.name, i, CHANNEL[e.id] || CHANNEL.store),
+    message: genericMessage('missing', e.name, i, CHANNEL[e.id] || CHANNEL.store, e, asOf),
     reminders: [waiting ? rem('contact', until, `Contact ${e.name} about the missing package`) : null],
   };
 }

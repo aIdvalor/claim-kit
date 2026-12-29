@@ -1,6 +1,7 @@
 // Pure evaluation: a user input + the entity table → the next step, a deadline, and whether a template may be shown.
 // No I/O, no network, no model. Etsy seller messages are available before a case opens; other templates follow the published wait and the "have you looked" gate.
 import { isIsoDate, addDays, addMonths, addWaitHours, addBusinessDays, fmtDate } from './dates.js';
+import { supportedTemplate } from './delivery-draft.js';
 
 const DATE_FIELDS = {
   shippedDate: 'mailing or ship date',
@@ -45,6 +46,18 @@ function fill(text, fields) {
  * @param {{asOf?: string}} [opts]
  */
 export function evaluate(input = {}, table, opts = {}) {
+  const out = evaluateRules(input, table, opts);
+  if (!out.template || !out.entity) return out;
+  const asOf = opts.asOf || input.asOf;
+  const original = (out.entity.templates || []).find(t => t.id === out.template.id);
+  if (!original) return out;
+  const f = templateFields(input, asOf, out.deadline, out.waitUntil);
+  const next = supportedTemplate(out.entity, original, input, f, true, asOf).t;
+  if (next === original) return out;
+  return { ...out, template: { ...out.template, subject: fill(next.subject, f), body: fill(next.body, f) } };
+}
+
+function evaluateRules(input = {}, table, opts = {}) {
   const asOf = opts.asOf || input.asOf;
   if (!isIsoDate(asOf)) return fail('invalid_input', 'An as-of date is required, in YYYY-MM-DD form.');
   if (!input.entityId) return fail('invalid_input', 'Choose a carrier or marketplace.');

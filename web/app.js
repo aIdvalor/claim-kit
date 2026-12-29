@@ -1,7 +1,7 @@
 // Claim kit v3.2: two screens, paste first. Everything runs on this device; nothing is sent.
 // Red-team fixes 2026-11-23 + copy-v3.md + copy-v3.1-review + Napoleon UX.
 import { detect, NAMES, CARRIERS, mask } from '../src/detect.js';
-import { answer, answerKey, dateSensitive, dateUnlocksExact, route, DATE_PRESETS } from '../src/answer.js';
+import { answer, answerKey, dateSensitive, dateUnlocksExact, route, dateLabel, DATE_PRESETS } from '../src/answer.js';
 import { buildIcs } from '../src/ics.js';
 import { isIsoDate } from '../src/dates.js';
 import { shortDate } from '../src/plan.js';
@@ -134,6 +134,8 @@ function go() {
   else if (st.fDelivered) { st.deliveredDate = st.fDelivered; st.dateSource = 'page'; }
   else { st.deliveredDate = null; st.dateSource = 'guess'; }
   st.shippedDate = st.fShipped; st.lastKey = null; st.shared = false;
+  // The first screen asks only for a generic date. A date read from a delivered page has dateSource 'page'.
+  st.dateMeaning = 'unknown';
   show(2);
 }
 
@@ -147,6 +149,9 @@ function input() {
   // Unknown tracking defaults to delivered here. Etsy and eBay drafts mention a delivered scan only when one was read.
   if (i.entityId === 'etsy') i.deliveryScanConfirmed = d.scanStatus === 'delivered' && (!st.shared || st.dateSource === 'page');
   if (i.entityId === 'ebay') i.deliveryScanConfirmed = d.scanStatus === 'delivered' && (!d.fromShare || st.dateSource === 'page');
+  // Shared links keep confirmed scans only in the explicit evidence field; older links don't say.
+  i.confirmedDeliveryScan = d.scanStatus === 'delivered' && (d.fromShare ? !!((d.deliveryEvidence || 0) & 1) : true);
+  i.dateMeaning = st.dateMeaning || 'unknown';
   return i;
 }
 function fillDateSelect(sel, { current, source, guessLabel, includeApprox = true }) {
@@ -294,9 +299,15 @@ $('carrier').addEventListener('change', () => { st.carrierId = $('carrier').valu
 $('who').addEventListener('change', () => { st.sellerId = $('who').value || null; render('Updated. '); });
 $('prob2').addEventListener('change', () => { st.problem = $('prob2').value; render('Updated. '); });
 $('said').addEventListener('change', () => {
-  if (applyDateKey($('said').value, null, 'said')) { $('said-date').hidden = true; render('Updated. ', true); }
+  if (applyDateKey($('said').value, null, 'said')) { st.dateMeaning = enteredDateMeaning(); $('said-date').hidden = true; render('Updated. ', true); }
 });
-$('said-date').addEventListener('change', () => { if (isIsoDate($('said-date').value)) { st.deliveredDate = $('said-date').value; st.dateSource = 'given'; $('said-date').hidden = true; render('Updated. ', true); } });
+function enteredDateMeaning() {
+  const e = rows.find(x => x.id === route({ carrierId: st.carrierId, sellerId: st.sellerId }));
+  const label = dateLabel(e);
+  if (st.dateSource !== 'given') return 'unknown';
+  return label === 'Marked delivered' ? 'delivered' : label === 'Scheduled delivery' ? 'scheduled' : 'unknown';
+}
+$('said-date').addEventListener('change', () => { if (isIsoDate($('said-date').value)) { st.deliveredDate = $('said-date').value; st.dateSource = 'given'; st.dateMeaning = enteredDateMeaning(); $('said-date').hidden = true; render('Updated. ', true); } });
 $('expected').addEventListener('change', () => {
   if (applyDateKey($('expected').value, null, 'expected')) { $('expected-date').hidden = true; render('Updated. ', true); }
 });
@@ -330,7 +341,8 @@ function applyShare(p) {
   }
   st.problem = p.problem; st.dateSource = p.dateSource; st.expectedDateSource = p.expectedDateSource;
   st.deliveredDate = p.deliveredDate; st.shippedDate = p.shippedDate; st.expectedDeliveryDate = p.expectedDeliveryDate;
-  st.shared = true; st.det = { kind: 'none', candidates: [], sure: false, value: '', signature: p.signature, scanStatus: p.scanStatus, fromShare: true };
+  st.shared = true; st.det = { kind: 'none', candidates: [], sure: false, value: '', signature: p.signature, scanStatus: p.scanStatus, fromShare: true, deliveryEvidence: p.deliveryEvidence || 0 };
+  st.dateMeaning = (p.deliveryEvidence || 0) & 2 ? 'delivered' : (p.deliveryEvidence || 0) & 4 ? 'scheduled' : 'unknown';
   if (p.asOf && isIsoDate(p.asOf)) asOf = p.asOf;
 }
 

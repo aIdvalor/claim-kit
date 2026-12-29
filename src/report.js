@@ -3,6 +3,7 @@
 // Share links hold dates and category only — never names, emails, addresses,
 // tracking or order numbers.
 import { answer } from './answer.js';
+import { scanWasConfirmed } from './delivery-draft.js';
 import { buildPlan, shortDate, daysBetween } from './plan.js';
 import { isIsoDate } from './dates.js';
 import { NAMES, CARRIERS } from './detect.js';
@@ -26,7 +27,7 @@ export function sanitizeShare(raw = {}) {
   const carrierId = ID(raw.carrierId);
   const sellerId = ID(raw.sellerId);
   const date = v => (isIsoDate(v) ? v : null);
-  return {
+  const payload = {
     v: SHARE_VERSION,
     entityId: entityId || null,
     carrierId: carrierId && CARRIERS.includes(carrierId) ? carrierId : (carrierId === 'amazon' ? 'amazon' : null),
@@ -41,6 +42,13 @@ export function sanitizeShare(raw = {}) {
     scanStatus: SCANS.includes(raw.scanStatus) ? raw.scanStatus : 'delivered',
     signature: raw.signature === true || raw.signature === 1,
   };
+  const ev = raw.deliveryEvidence;
+  if (Number.isInteger(ev) && ev > 0 && ev <= 7) {
+    let clean = payload.scanStatus === 'delivered' ? ev : ev & 4;
+    if (payload.dateSource !== 'given' || !payload.deliveredDate) clean &= 1;
+    if (clean) payload.deliveryEvidence = clean;
+  }
+  return payload;
 }
 
 export function toSharePayload(input = {}, asOf) {
@@ -56,6 +64,8 @@ export function encodeShare(payload) {
   const p = sanitizeShare(payload);
   const arr = [SHARE_VERSION, p.entityId, p.carrierId, p.sellerId, p.problem, p.dateSource, p.expectedDateSource,
     p.deliveredDate, p.shippedDate, p.expectedDeliveryDate, p.asOf, p.scanStatus, p.signature ? 1 : 0];
+  // Optional: older links have 13 fields and still open, with unknown delivery evidence omitted.
+  if (p.deliveryEvidence) arr.push(p.deliveryEvidence);
   const s = JSON.stringify(arr);
   const b = (typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'utf8').toString('base64'))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -68,11 +78,11 @@ export function decodeShare(code) {
     const pad = b.length % 4 === 0 ? '' : '='.repeat(4 - (b.length % 4));
     const s = typeof atob === 'function' ? atob(b + pad) : Buffer.from(b + pad, 'base64').toString('utf8');
     const a = JSON.parse(s);
-    if (!Array.isArray(a) || a[0] !== SHARE_VERSION || a.length !== 13) return null;
+    if (!Array.isArray(a) || a[0] !== SHARE_VERSION || ![13, 14].includes(a.length)) return null;
     const p = sanitizeShare({
       entityId: a[1], carrierId: a[2], sellerId: a[3], problem: a[4],
       dateSource: a[5], expectedDateSource: a[6], deliveredDate: a[7], shippedDate: a[8],
-      expectedDeliveryDate: a[9], asOf: a[10], scanStatus: a[11], signature: a[12],
+      expectedDeliveryDate: a[9], asOf: a[10], scanStatus: a[11], signature: a[12], deliveryEvidence: a[13],
     });
     if (!p.entityId || !p.asOf) return null;
     return p;
@@ -82,7 +92,10 @@ export function decodeShare(code) {
 }
 
 export function inputFromShare(p) {
+  const ev = p.deliveryEvidence || 0;
   return {
+    confirmedDeliveryScan: !!(ev & 1),
+    dateMeaning: ev & 2 ? 'delivered' : ev & 4 ? 'scheduled' : 'unknown',
     entityId: p.entityId, carrierId: p.carrierId, sellerId: p.sellerId, problem: p.problem,
     dateSource: p.dateSource, expectedDateSource: p.expectedDateSource,
     deliveredDate: p.deliveredDate, shippedDate: p.shippedDate, expectedDeliveryDate: p.expectedDeliveryDate,
@@ -165,13 +178,26 @@ function deadlineItems(a, input, table, asOf) {
   }).slice(0, 3);
 }
 
+function shareEvidence(input) {
+  let ev = 0;
+  // Page dates are already recorded by dateSource; save other positive evidence explicitly.
+  if (scanWasConfirmed(input) && input.dateSource !== 'page') ev |= 1;
+  if (input.dateSource === 'given' && isIsoDate(input.deliveredDate)) {
+    if (input.dateMeaning === 'delivered') ev |= 2;
+    if (input.dateMeaning === 'scheduled') ev |= 4;
+  }
+  return ev;
+}
+
 /**
  * Personal deadline report: one editorial headline, what to do next, and the key dates.
  * Exact calendar deadlines appear only when answer() allows them (never on a guessed date).
  */
 export function buildReport(input, table, asOf) {
   const a = answer(input, table, asOf);
-  const share = toSharePayload({ ...input, entityId: a.entityId || input.entityId }, asOf);
+  // Save only positive evidence, so a reload keeps drafts the person established.
+  const deliveryEvidence = a.entityId === 'ebay' ? 0 : shareEvidence(input);
+  const share = toSharePayload({ ...input, deliveryEvidence, entityId: a.entityId || input.entityId }, asOf);
   const next = firstStep(a, input, table, asOf);
   return {
     headline: a.h1,

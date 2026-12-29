@@ -105,7 +105,7 @@ test('7: drafts leave out unknown dates and unchecked actions', () => {
   assert.equal(cleanDraft('I am writing about X, mailed on [mailing date]. Tracking shows it delivered on [delivered date] to Y.'), 'I am writing about X. Tracking shows it delivered to Y.');
 });
 test('7: known dates stay in the draft', () => {
-  const a = A({ entityId: 'usps', shippedDate: '2026-11-14', deliveredDate: '2026-11-21', tracking: '9400111899223344556677' });
+  const a = A({ entityId: 'usps', shippedDate: '2026-11-14', deliveredDate: '2026-11-21', dateSource: 'page', scanStatus: 'delivered', tracking: '9400111899223344556677' });
   assert.match(a.message.body, /mailed on November 14, 2026/); assert.match(a.message.body, /delivered on November 21, 2026/);
 });
 test('8: split reminders, only with known dates, no number in titles', () => {
