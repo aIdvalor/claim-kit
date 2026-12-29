@@ -110,6 +110,15 @@
     </div>
 
     <div class="msg" id="msg-box">
+      <fieldset class="delivery-question" id="delivery-question" aria-describedby="delivery-question-help" hidden>
+        <legend>Does tracking say delivered? <span class="muted">(optional)</span></legend>
+        <div class="delivery-choices">
+          <label><input type="radio" name="delivery-reply" value="yes" autocomplete="off"> Yes</label>
+          <label><input type="radio" name="delivery-reply" value="no" autocomplete="off"> No</label>
+          <label><input type="radio" name="delivery-reply" value="unsure" autocomplete="off"> Not sure</label>
+        </div>
+        <p id="delivery-question-help">Only changes your message.</p>
+      </fieldset>
       <p class="msg-to" id="msg-to"></p>
       <label for="msg" class="vh">Your message</label>
       <textarea id="msg" rows="10" spellcheck="true"></textarea>

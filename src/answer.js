@@ -2,7 +2,7 @@
 // it does not change their rules. Policy facts come only from data/entities.json.
 // No I/O, no network, no model. v3.2: Aristotle copy-v3.1-review + Napoleon UX (2026-11-23).
 import { evaluate, ebayTemplate, ebayMarked } from './claim.js';
-import { deliveryEvidence, supportedTemplate } from './delivery-draft.js';
+import { deliveryEvidence, supportedTemplate, canAskDelivery } from './delivery-draft.js';
 import { buildPlan, shortDate, daysBetween } from './plan.js';
 import { addDays, addMonths, addBusinessDays, addWaitHours, fmtDate, isIsoDate } from './dates.js';
 import { NAMES, CARRIERS } from './detect.js';
@@ -164,6 +164,16 @@ const exactExpected = i => i.expectedDateSource !== 'approx' && i.expectedDateSo
  *          shippedDate?:string, tracking?:string, order?:string, signature?:boolean, scanStatus?:string}} i
  */
 export function answer(i, table, asOf) {
+  const base = baseAnswer(i, table, asOf);
+  if (i.deliveryReply !== 'yes' || !base.message) return base;
+  const e = [...(table.entities || []), ...(table.contact_rows || [])].find(x => x.id === i.entityId);
+  if (!canAskDelivery(e, i)) return base;
+  // Only the draft uses the person's answer. No date is added and the advice stays as it was.
+  const updated = baseAnswer({ ...i, confirmedDeliveryScan: true }, table, asOf);
+  return { ...base, message: updated.message };
+}
+
+function baseAnswer(i, table, asOf) {
   // GUARD (red-team item 2): a guessed date never produces an exact deadline, a reminder, or a date in the draft.
   // An approximate range ("2–3 days ago") keeps a conservative date for "by about" wording, but is not exact.
   const approx = i.dateSource === 'approx' && isIsoDate(i.deliveredDate);

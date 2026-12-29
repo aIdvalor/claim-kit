@@ -3,7 +3,7 @@
 // Share links hold dates and category only — never names, emails, addresses,
 // tracking or order numbers.
 import { answer } from './answer.js';
-import { scanWasConfirmed } from './delivery-draft.js';
+import { scanWasConfirmed, canAskDelivery, DELIVERY_REPLIES } from './delivery-draft.js';
 import { buildPlan, shortDate, daysBetween } from './plan.js';
 import { isIsoDate } from './dates.js';
 import { NAMES, CARRIERS } from './detect.js';
@@ -48,6 +48,15 @@ export function sanitizeShare(raw = {}) {
     if (payload.dateSource !== 'given' || !payload.deliveredDate) clean &= 1;
     if (clean) payload.deliveryEvidence = clean;
   }
+  // Optional: the main page asked about a bare tracking number. Only an explicit Yes claims delivery.
+  const reply = raw.deliveryReply;
+  if (reply === 'unanswered' || DELIVERY_REPLIES.includes(reply)) {
+    const entity = { id: payload.entityId };
+    if (canAskDelivery(entity, { ...payload, trackingOnly: true, confirmedDeliveryScan: !!((payload.deliveryEvidence || 0) & 1),
+      dateMeaning: (payload.deliveryEvidence || 0) & 2 ? 'delivered' : (payload.deliveryEvidence || 0) & 4 ? 'scheduled' : 'unknown' })) {
+      payload.deliveryReply = reply;
+    }
+  }
   return payload;
 }
 
@@ -65,7 +74,8 @@ export function encodeShare(payload) {
   const arr = [SHARE_VERSION, p.entityId, p.carrierId, p.sellerId, p.problem, p.dateSource, p.expectedDateSource,
     p.deliveredDate, p.shippedDate, p.expectedDeliveryDate, p.asOf, p.scanStatus, p.signature ? 1 : 0];
   // Optional: older links have 13 fields and still open, with unknown delivery evidence omitted.
-  if (p.deliveryEvidence) arr.push(p.deliveryEvidence);
+  if (p.deliveryEvidence || p.deliveryReply) arr.push(p.deliveryEvidence || 0);
+  if (p.deliveryReply) arr.push(p.deliveryReply);
   const s = JSON.stringify(arr);
   const b = (typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'utf8').toString('base64'))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -78,11 +88,11 @@ export function decodeShare(code) {
     const pad = b.length % 4 === 0 ? '' : '='.repeat(4 - (b.length % 4));
     const s = typeof atob === 'function' ? atob(b + pad) : Buffer.from(b + pad, 'base64').toString('utf8');
     const a = JSON.parse(s);
-    if (!Array.isArray(a) || a[0] !== SHARE_VERSION || ![13, 14].includes(a.length)) return null;
+    if (!Array.isArray(a) || a[0] !== SHARE_VERSION || ![13, 14, 15].includes(a.length)) return null;
     const p = sanitizeShare({
       entityId: a[1], carrierId: a[2], sellerId: a[3], problem: a[4],
       dateSource: a[5], expectedDateSource: a[6], deliveredDate: a[7], shippedDate: a[8],
-      expectedDeliveryDate: a[9], asOf: a[10], scanStatus: a[11], signature: a[12], deliveryEvidence: a[13],
+      expectedDeliveryDate: a[9], asOf: a[10], scanStatus: a[11], signature: a[12], deliveryEvidence: a[13], deliveryReply: a[14],
     });
     if (!p.entityId || !p.asOf) return null;
     return p;
@@ -100,6 +110,7 @@ export function inputFromShare(p) {
     dateSource: p.dateSource, expectedDateSource: p.expectedDateSource,
     deliveredDate: p.deliveredDate, shippedDate: p.shippedDate, expectedDeliveryDate: p.expectedDeliveryDate,
     scanStatus: p.scanStatus, signature: p.signature,
+    ...(p.deliveryReply ? { trackingOnly: true, deliveryReply: p.deliveryReply === 'unanswered' ? null : p.deliveryReply } : {}),
   };
 }
 
@@ -197,7 +208,10 @@ export function buildReport(input, table, asOf) {
   const a = answer(input, table, asOf);
   // Save only positive evidence, so a reload keeps drafts the person established.
   const deliveryEvidence = a.entityId === 'ebay' ? 0 : shareEvidence(input);
-  const share = toSharePayload({ ...input, deliveryEvidence, entityId: a.entityId || input.entityId }, asOf);
+  const entity = [...(table.entities || []), ...(table.contact_rows || [])].find(x => x.id === input.entityId);
+  const deliveryReply = a.message && canAskDelivery(entity, input)
+    ? (DELIVERY_REPLIES.includes(input.deliveryReply) ? input.deliveryReply : 'unanswered') : undefined;
+  const share = toSharePayload({ ...input, deliveryEvidence, deliveryReply, entityId: a.entityId || input.entityId }, asOf);
   const next = firstStep(a, input, table, asOf);
   return {
     headline: a.h1,

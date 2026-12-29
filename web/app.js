@@ -6,6 +6,7 @@ import { buildIcs } from '../src/ics.js';
 import { isIsoDate } from '../src/dates.js';
 import { shortDate } from '../src/plan.js';
 import { addDays } from '../src/dates.js';
+import { canAskDelivery, deliveryContext, saveDeliveryReply, currentDeliveryReply } from '../src/delivery-draft.js';
 import { buildReport, encodeShare, decodeShare, shareUrl, issueUrl, PUBLIC_PAGE } from '../src/report.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +26,9 @@ const EX = {
 };
 const st = { det: null, pick: null, carrierId: null, sellerId: null, problem: 'missing', deliveredDate: null, dateSource: 'guess',
   expectedDeliveryDate: null, expectedDateSource: 'guess', shippedDate: null,
-  s1DateKey: null, fDelivered: null, fShipped: null, lastKey: null, urls: [], shared: false };
+  s1DateKey: null, fDelivered: null, fShipped: null, lastKey: null, urls: [], shared: false, deliveryReply: null };
+const replyContext = () => deliveryContext({ raw: $('paste').value, det: st.det, carrierId: st.carrierId, sellerId: st.sellerId, problem: st.problem });
+function discardStaleReply() { st.deliveryReply = currentDeliveryReply(st.deliveryReply, replyContext()); }
 const live = t => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 30); };
 const isoFromKey = key => key === 'today' ? addDays(asOf, 0) : key === 'yesterday' ? addDays(asOf, -1) : key === 'approx' ? addDays(asOf, -3) : null;
 
@@ -42,7 +45,7 @@ function chip() {
   if (!d || (!d.candidates.length && !d.page && d.kind !== 'unknown' && !d.numbers)) { out.textContent = ''; return; }
   if (d.numbers) {
     out.textContent = 'More than one number in that text'; out.className = 'chip warn';
-    chips('Which one is yours?', d.numbers.map(n => [n.label, () => { st.det = detect($('paste').value, { asOf, pick: n.value }); st.pick = null; chip(); fields(); $('go').focus(); }]));
+    chips('Which one is yours?', d.numbers.map(n => [n.label, () => { st.deliveryReply = null; st.det = detect($('paste').value, { asOf, pick: n.value }); st.pick = null; chip(); fields(); $('go').focus(); }]));
     return;
   }
   if (!d.candidates.length) { out.textContent = d.page ? 'No tracking or order number in that text' : 'This doesn’t look like a tracking or order number'; out.className = 'chip warn'; return; }
@@ -74,7 +77,12 @@ function fields() {
   ul.replaceChildren(...items); ul.hidden = !items.length;
   $('when-wrap').hidden = !!(d && d.page && (d.deliveredDate || d.deliveredDates));
 }
-function read() { st.det = detect($('paste').value, { asOf }); st.pick = null; chip(); fields(); }
+function read() {
+  // A delayed paste event may read the same text again; clear only when the input changed.
+  if (st.savedPaste !== $('paste').value) st.deliveryReply = null;
+  st.savedPaste = $('paste').value;
+  st.det = detect($('paste').value, { asOf }); st.pick = null; chip(); fields();
+}
 $('paste').addEventListener('input', read);
 $('paste').addEventListener('input', () => $('paste').removeAttribute('aria-invalid'));
 // Red-team item 1: no auto-advance. Paste shows the chip; "Get my answer" advances.
@@ -136,6 +144,7 @@ function go() {
   st.shippedDate = st.fShipped; st.lastKey = null; st.shared = false;
   // The first screen asks only for a generic date. A date read from a delivered page has dateSource 'page'.
   st.dateMeaning = 'unknown';
+  discardStaleReply();
   show(2);
 }
 
@@ -152,6 +161,16 @@ function input() {
   // Shared links keep confirmed scans only in the explicit evidence field; older links don't say.
   i.confirmedDeliveryScan = d.scanStatus === 'delivered' && (d.fromShare ? !!((d.deliveryEvidence || 0) & 1) : true);
   i.dateMeaning = st.dateMeaning || 'unknown';
+  const trackingOnly = d.fromShare ? !!d.trackingOnly : !d.page && d.kind === 'tracking' && !!d.value && !isOrder;
+  if (trackingOnly) {
+    i.trackingOnly = true;
+    discardStaleReply();
+    const e = rows.find(x => x.id === i.entityId);
+    if (!canAskDelivery(e, i)) {
+      // A different store or problem must not bring back an earlier answer later.
+      st.deliveryReply = null;
+    } else if (st.deliveryReply) i.deliveryReply = st.deliveryReply.reply;
+  } else st.deliveryReply = null;
   return i;
 }
 function fillDateSelect(sel, { current, source, guessLabel, includeApprox = true }) {
@@ -266,6 +285,9 @@ function render(announce, dateChanged) {
   $('share').classList.remove('done'); $('share').textContent = 'Copy report link';
   // message
   const m = a.message; $('msg-box').hidden = !m;
+  const ask = !!m && canAskDelivery(rows.find(x => x.id === i.entityId), i);
+  $('delivery-question').hidden = !ask;
+  document.querySelectorAll('input[name=delivery-reply]').forEach(r => { r.checked = ask && r.value === i.deliveryReply; });
   if (m) {
     $('msg').value = `${m.subject}\n\n${m.body}`;
     $('msg-to').textContent = `Paste into: ${m.channel}` + (a.held ? ` · You can send this from ${shortDate(a.held)}` : '');
@@ -295,9 +317,17 @@ function render(announce, dateChanged) {
 const opt = (v, t) => el('option', { value: v, textContent: t });
 $('carrier').replaceChildren(opt('', 'Not sure'), ...CARRIERS.map(id => opt(id, NAMES[id])));
 $('who').replaceChildren(opt('', 'Not from a store'), ...SELLERS.map(id => opt(id, id === 'store' ? 'Another online store' : NAMES[id])));
-$('carrier').addEventListener('change', () => { st.carrierId = $('carrier').value || null; render('Updated. '); });
-$('who').addEventListener('change', () => { st.sellerId = $('who').value || null; render('Updated. '); });
-$('prob2').addEventListener('change', () => { st.problem = $('prob2').value; render('Updated. '); });
+document.querySelectorAll('input[name=delivery-reply]').forEach(r => r.addEventListener('change', () => {
+  if (!r.checked) return;
+  const i = input();
+  if (!canAskDelivery(rows.find(x => x.id === i.entityId), i)) return;
+  st.deliveryReply = saveDeliveryReply(replyContext(), r.value);
+  render('');
+  live('Message updated.');
+}));
+$('carrier').addEventListener('change', () => { st.deliveryReply = null; st.carrierId = $('carrier').value || null; render('Updated. '); });
+$('who').addEventListener('change', () => { st.sellerId = $('who').value || null; discardStaleReply(); render('Updated. '); });
+$('prob2').addEventListener('change', () => { st.problem = $('prob2').value; discardStaleReply(); render('Updated. '); });
 $('said').addEventListener('change', () => {
   if (applyDateKey($('said').value, null, 'said')) { st.dateMeaning = enteredDateMeaning(); $('said-date').hidden = true; render('Updated. ', true); }
 });
@@ -322,7 +352,7 @@ $('copy').addEventListener('click', async () => {
   $('copy').classList.toggle('done', ok); live(ok ? 'Copied. Nothing was sent.' : 'Copy failed. The text is selected.');
 });
 $('back').addEventListener('click', () => show(1));
-$('another').addEventListener('click', () => location.assign(location.pathname));
+$('another').addEventListener('click', () => { st.deliveryReply = null; location.assign(location.pathname); });
 $('share').addEventListener('click', async () => {
   const href = window.__share || location.href;
   let ok = false;
@@ -334,6 +364,7 @@ $('share').addEventListener('click', async () => {
 $('print').addEventListener('click', () => { window.print(); live('Print dialog opened. Choose Save as PDF if you want a file.'); });
 
 function applyShare(p) {
+  st.deliveryReply = null;
   st.carrierId = p.carrierId; st.sellerId = p.sellerId;
   if (!st.carrierId && !st.sellerId && p.entityId) {
     if (CARRIERS.includes(p.entityId)) st.carrierId = p.entityId;
@@ -342,6 +373,10 @@ function applyShare(p) {
   st.problem = p.problem; st.dateSource = p.dateSource; st.expectedDateSource = p.expectedDateSource;
   st.deliveredDate = p.deliveredDate; st.shippedDate = p.shippedDate; st.expectedDeliveryDate = p.expectedDeliveryDate;
   st.shared = true; st.det = { kind: 'none', candidates: [], sure: false, value: '', signature: p.signature, scanStatus: p.scanStatus, fromShare: true, deliveryEvidence: p.deliveryEvidence || 0 };
+  if (p.deliveryReply) {
+    st.det.trackingOnly = true;
+    st.deliveryReply = saveDeliveryReply(replyContext(), p.deliveryReply);
+  }
   st.dateMeaning = (p.deliveryEvidence || 0) & 2 ? 'delivered' : (p.deliveryEvidence || 0) & 4 ? 'scheduled' : 'unknown';
   if (p.asOf && isIsoDate(p.asOf)) asOf = p.asOf;
 }

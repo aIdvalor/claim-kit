@@ -78,3 +78,24 @@
   .rd-a2 .hero { column-gap:40px; }
 }
 @media (max-width:700px) { .rd-a2 .pm-line { padding-top:6px; margin-top:12px; } }
+
+/* Optional delivery question, directly above the message it changes. */
+.rd-a2 .delivery-question { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; min-width:0; margin:4px 0 12px; padding:10px 12px; border:0; border-radius:12px; background:var(--panel); }
+.rd-a2 .delivery-question[hidden] { display:none!important; }
+.rd-a2 .delivery-question legend { float:left; width:auto; padding:0; font-size:16px; font-weight:650; color:var(--ink); }
+.rd-a2 .delivery-question legend span { font-weight:400; }
+.rd-a2 .delivery-choices { display:flex; flex-wrap:wrap; gap:8px; }
+.rd-a2 .delivery-choices label { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:6px 14px; border:1px solid #807e78; border-radius:10px; background:#fff; color:var(--ink); font-size:15px; font-weight:600; cursor:pointer; }
+.rd-a2 .delivery-choices input { width:18px; height:18px; margin:0; accent-color:var(--ink); cursor:pointer; }
+.rd-a2 .delivery-choices label:has(input:checked) { background:var(--ink); border-color:var(--ink); color:#fff; }
+.rd-a2 .delivery-choices label:has(input:checked) input { accent-color:#fff; }
+.rd-a2 .delivery-choices label:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+.rd-a2 #delivery-question-help { margin:0; font-size:14px; color:var(--muted); }
+@media (max-width:700px) {
+  .rd-a2 .delivery-question { gap:6px 8px; padding:10px; }
+  .rd-a2 .delivery-question legend { width:100%; }
+  .rd-a2 .delivery-choices { width:100%; display:flex; gap:6px; }
+  .rd-a2 .delivery-choices label { flex:auto; padding:6px 8px; gap:5px; font-size:15px; white-space:nowrap; }
+  .rd-a2 #delivery-question-help { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(0 0 0 0); clip:rect(0 0 0 0); white-space:nowrap; }
+}
+@media print { .rd-a2 .delivery-question { display:none!important; } }

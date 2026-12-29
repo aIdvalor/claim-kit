@@ -112,3 +112,33 @@ export function supportedTemplate(entity, t, i, f, plan = false, asOf) {
   body = before + replacement + after;
   return { t: { ...t, subject, body }, f };
 }
+
+// Optional question for the main page. It changes only the carrier's message draft.
+export const DELIVERY_REPLIES = ['yes', 'no', 'unsure'];
+const QUESTION_CARRIERS = ['usps', 'ups', 'fedex'];
+
+export function canAskDelivery(entity, i) {
+  if (!entity || !QUESTION_CARRIERS.includes(entity.id)) return false;
+  if (i.entityId !== entity.id || i.carrierId !== entity.id || i.sellerId || i.order) return false;
+  if (i.problem !== 'missing' || i.trackingOnly !== true) return false;
+  if (i.scanStatus && i.scanStatus !== 'delivered') return false;
+  return !deliveryEvidence(entity, i).delivered;
+}
+
+/** An answer belongs to one input, carrier, store and problem. */
+export function deliveryContext({ raw = '', det = null, carrierId = null, sellerId = null, problem = 'missing' } = {}) {
+  const d = det || {};
+  return JSON.stringify([
+    d.fromShare && !raw ? 'shared' : String(raw).trim(),
+    d.value || '', d.kind || '', !!d.page, d.scanStatus || null,
+    carrierId || null, sellerId || null, problem || 'missing',
+  ]);
+}
+
+export function saveDeliveryReply(context, reply) {
+  return DELIVERY_REPLIES.includes(reply) ? { context, reply } : null;
+}
+
+export function currentDeliveryReply(saved, context) {
+  return saved && saved.context === context ? saved : null;
+}
