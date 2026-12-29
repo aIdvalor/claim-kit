@@ -1,7 +1,7 @@
 // Pure: the v3 answer screen. Composes evaluate() (src/claim.js) and buildPlan() (src/plan.js);
 // it does not change their rules. Policy facts come only from data/entities.json.
 // No I/O, no network, no model. v3.2: Aristotle copy-v3.1-review + Napoleon UX (2026-11-23).
-import { evaluate } from './claim.js';
+import { evaluate, ebayTemplate, ebayMarked } from './claim.js';
 import { buildPlan, shortDate, daysBetween } from './plan.js';
 import { addDays, addMonths, addBusinessDays, addWaitHours, fmtDate, isIsoDate } from './dates.js';
 import { NAMES, CARRIERS } from './detect.js';
@@ -118,6 +118,13 @@ function etsyMessage(e, when, i, asOf, channel, estimated) {
   return m;
 }
 
+function ebayMessage(e, i, asOf, escalate = false) {
+  const t = ebayTemplate(e, { ...i, estimatedDeliveryDate: i.deliveredDate }, fields(i, asOf), asOf, escalate);
+  if (!t) return null;
+  return { subject: cleanDraft(t.subject), body: cleanDraft(t.body), url: e.file_url || e.source_url,
+    channel: t.when !== 'seller_contact' ? STEP_IN_CHANNEL.ebay : SELLER_CHANNEL.ebay };
+}
+
 const DAMAGE_TIP = 'Keep the item and the box. Take photos before you send this.';
 const USPS_NEED_SHIPPED = 'A Missing Mail search can start 7 days after mailing. For most insured mail, file the claim between 15 and 60 days after mailing.';
 const WALMART_WHY = 'If a carrier shipped the package, Walmart asks you to wait 2 business days. If Walmart delivered it to your door, check the delivery photo, then chat.';
@@ -191,8 +198,17 @@ function answerInner(i, table, asOf) {
     const channel = CHANNEL[i.entityId] || (SELLER_CHANNEL[i.entityId]) || CHANNEL.store;
     const whyText = !e ? `We don’t have ${name}’s rules on file. ${Name} sold it, so start there.`
       : e.kind === 'carrier' ? why(e) : `${Name} sold it, so start there.`;
+    const draft = genericMessage(damaged ? 'damaged' : 'missing', name, i, channel);
+    if (damaged && e && e.id === 'ebay') {
+      const knownDelivered = ebayMarked(i) && i.dateSource === 'page' && isIsoDate(i.deliveredDate);
+      const damage = knownDelivered
+        ? 'Tracking shows the item as delivered on ' + fmtDate(i.deliveredDate) + ', but it arrived damaged.'
+        : ebayMarked(i) ? 'Tracking shows the item as delivered, but it arrived damaged.' : 'It arrived damaged.';
+      const original = i.deliveredDate ? 'It was delivered on ' + fmtDate(i.deliveredDate) + ', but it arrived damaged.' : 'It arrived damaged.';
+      draft.body = draft.body.replace(original, damage).replace(' I have kept the item and the packaging, and I can send photos.', '');
+    }
     return done({ ...base, kind: damaged ? 'damaged' : 'no_row', h1: `Contact ${name} ${damaged ? 'about the damage' : 'first'}`, why: whyText, tip: damaged ? DAMAGE_TIP : null,
-      message: genericMessage(damaged ? 'damaged' : 'missing', name, i, channel), dateLine, deadline,
+      message: draft, dateLine, deadline,
       reminders: [rem('deadline', deadline, `${Name}: damage claim deadline`)] });
   }
 
@@ -215,7 +231,7 @@ function answerInner(i, table, asOf) {
   }
   if (e.claim_window_anchor !== 'shipped' && !i.deliveredDate) {
     return done({ ...base, kind: 'rule', h1: VERB[e.id], why: why(e), dateLine: { text: ruleText(e), state: 'rule', usesDelivered: true },
-      message: message(e, e.requires_seller_contact ? 'seller_contact' : sig, i, asOf, firstChannel) });
+      message: e.id === 'ebay' ? ebayMessage(e, i, asOf) : message(e, e.requires_seller_contact ? 'seller_contact' : sig, i, asOf, firstChannel) });
   }
 
   const p = buildPlan({ ...i, estimatedDeliveryDate: i.deliveredDate, scanStatus: etsyTransit ? i.scanStatus : 'delivered' }, table, asOf);
@@ -243,7 +259,7 @@ function answerInner(i, table, asOf) {
     return done({ ...base, kind: 'wait', h1: `Wait until ${shortDate(o.waitUntil)}, then ${VERB[e.id].replace(/^C/, 'c')}`,
       why: waitReason(e),
       dateLine: { text: `Then contact by ${shortDate(o.deadline)} · ${left(daysBetween(asOf, o.deadline))}`, state: 'wait', usesDelivered },
-      message: message(e, sig, i, asOf, firstChannel), held: o.waitUntil, deadline: o.deadline,
+      message: e.id === 'ebay' ? ebayMessage(e, i, asOf) : message(e, sig, i, asOf, firstChannel), held: o.waitUntil, deadline: o.deadline,
       reminders: [rem('contact', o.waitUntil, `Contact ${name} about the missing package`), rem('deadline', o.deadline, `${name}: last day to ask for help`)] });
   }
   if (o.outcome === 'contact_seller') {
@@ -255,13 +271,13 @@ function answerInner(i, table, asOf) {
       ? [stepIn <= o.deadline ? rem('contact', stepIn, `Ask ${name} to step in if the seller hasn’t fixed it`) : null, rem('deadline', o.deadline, `Last day to message the seller on ${name}`)]
       : [stepIn <= o.deadline ? rem('contact', stepIn, `Ask ${name} to step in if the seller hasn’t fixed it`) : null, rem('deadline', o.deadline, `${name}: last day to ask for help`)];
     return done({ ...base, kind: 'ready', h1: `${VERB[e.id]} now`, why: why(e), dateLine,
-      message: message(e, 'seller_contact', i, asOf, SELLER_CHANNEL[e.id]), deadline: o.deadline, reminders });
+      message: e.id === 'ebay' ? ebayMessage(e, i, asOf) : message(e, 'seller_contact', i, asOf, SELLER_CHANNEL[e.id]), deadline: o.deadline, reminders });
   }
   // eBay after the seller wait: step-in is open for 21 business days after the report — not estimated+30.
   if (e.id === 'ebay') {
     return done({ ...base, kind: 'ready', h1: 'Ask eBay to step in', why: why(e),
       dateLine: { text: EBAY_STEP_IN, state: 'ready', usesDelivered },
-      message: message(e, sig, i, asOf, STEP_IN_CHANNEL.ebay), deadline: null,
+      message: ebayMessage(e, i, asOf, o.outcome === 'ready'), deadline: null,
       reminders: [] });
   }
   const d = o.deadline;

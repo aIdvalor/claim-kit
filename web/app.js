@@ -144,8 +144,9 @@ function input() {
   const i = { entityId: route({ carrierId: st.carrierId, sellerId: st.sellerId }), carrierId: st.carrierId, sellerId: st.sellerId, problem: st.problem,
     deliveredDate: st.deliveredDate, dateSource: st.dateSource, expectedDeliveryDate: st.expectedDeliveryDate, expectedDateSource: st.expectedDateSource, shippedDate: st.shippedDate,
     tracking: !isOrder ? d.value || undefined : undefined, order: isOrder ? d.value || undefined : undefined, signature: !!d.signature, scanStatus: d.scanStatus || 'delivered' };
-  // Unknown tracking defaults to delivered here. Etsy drafts mention a delivered scan only when one was read.
+  // Unknown tracking defaults to delivered here. Etsy and eBay drafts mention a delivered scan only when one was read.
   if (i.entityId === 'etsy') i.deliveryScanConfirmed = d.scanStatus === 'delivered' && (!st.shared || st.dateSource === 'page');
+  if (i.entityId === 'ebay') i.deliveryScanConfirmed = d.scanStatus === 'delivered' && (!d.fromShare || st.dateSource === 'page');
   return i;
 }
 function fillDateSelect(sel, { current, source, guessLabel, includeApprox = true }) {
@@ -329,7 +330,7 @@ function applyShare(p) {
   }
   st.problem = p.problem; st.dateSource = p.dateSource; st.expectedDateSource = p.expectedDateSource;
   st.deliveredDate = p.deliveredDate; st.shippedDate = p.shippedDate; st.expectedDeliveryDate = p.expectedDeliveryDate;
-  st.shared = true; st.det = { kind: 'none', candidates: [], sure: false, value: '', signature: p.signature, scanStatus: p.scanStatus };
+  st.shared = true; st.det = { kind: 'none', candidates: [], sure: false, value: '', signature: p.signature, scanStatus: p.scanStatus, fromShare: true };
   if (p.asOf && isIsoDate(p.asOf)) asOf = p.asOf;
 }
 

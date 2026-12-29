@@ -384,19 +384,37 @@
           "id": "ebay-seller",
           "when": "seller_contact",
           "subject": "Item not received, order [order]",
-          "body": "Hello,\n\nI am writing about eBay order [order], tracking [tracking]. The estimated or actual delivery date was [estimated_delivery_date], and tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, with household members, and with neighbors or building staff, and I have not received the item.\n\nI am reporting this through eBay as an item that has not arrived, as described in the eBay Money Back Guarantee policy. I am stating only what the order and tracking show and what I have checked. I have not opened a chargeback or a duplicate case elsewhere for this issue.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI am writing about eBay order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date], and I have not received the item.\n\nPlease let me know how we can resolve this.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ebay-seller-marked",
+          "when": "seller_contact",
+          "subject": "Item not received, order [order]",
+          "body": "Hello,\n\nI am writing about eBay order [order], tracking [tracking]. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, but I have not received it.\n\nPlease let me know how we can resolve this.\n\nThank you,\n[name]"
         },
         {
           "id": "ebay-first",
           "when": "first_contact",
           "subject": "Please step in: item not received, order [order]",
-          "body": "Hello,\n\nI reported to the seller through eBay, on an earlier date, that order [order] (tracking [tracking]) has not arrived. The estimated or actual delivery date was [estimated_delivery_date]. Tracking shows delivered on [delivered_date] to [address]. I have checked the delivery location, with household members, and with neighbors or building staff, and I have not received the item. The seller has not resolved this.\n\nI am asking eBay to step in under the Money Back Guarantee, after the published 3-business-day seller-response period. I am stating only what the order and tracking show and what I have checked.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI contacted the seller through eBay about order [order] (tracking [tracking]), and at least 3 business days have passed. The estimated delivery date was [estimated_delivery_date], and I have not received the item.\n\nI am asking eBay to step in under the Money Back Guarantee.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ebay-first-marked",
+          "when": "first_contact",
+          "subject": "Please step in: item not received, order [order]",
+          "body": "Hello,\n\nI contacted the seller through eBay about order [order] (tracking [tracking]), and at least 3 business days have passed. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, but I have not received it.\n\nI am asking eBay to step in under the Money Back Guarantee.\n\nThank you,\n[name]"
         },
         {
           "id": "ebay-signature",
           "when": "signature",
           "subject": "Please step in: item not received (signature recorded), order [order]",
-          "body": "Hello,\n\nI reported to the seller through eBay that order [order] (tracking [tracking]) has not arrived. Tracking shows delivered on [delivered_date] to [address], and a signature is recorded. I have checked the delivery location and asked household members and neighbors or building staff, including anyone who might have signed, and I have not received the item.\n\nI understand eBay may treat a delivery scan and, on higher-value orders, a signature as evidence of delivery. I am asking eBay to step in after the published seller-response period, and I am stating only what I can see and what I have checked.\n\nThank you,\n[name]"
+          "body": "Hello,\n\nI contacted the seller through eBay about order [order] (tracking [tracking]), and at least 3 business days have passed. The estimated delivery date was [estimated_delivery_date], and I have not received the item. A signature is recorded.\n\nI understand eBay may treat a signature as evidence of delivery. I am asking eBay to step in under the Money Back Guarantee.\n\nThank you,\n[name]"
+        },
+        {
+          "id": "ebay-signature-marked",
+          "when": "signature",
+          "subject": "Please step in: item not received (signature recorded), order [order]",
+          "body": "Hello,\n\nI contacted the seller through eBay about order [order] (tracking [tracking]), and at least 3 business days have passed. The estimated delivery date was [estimated_delivery_date]. Tracking shows the item as delivered, and a signature is recorded. I have not received the item.\n\nI understand eBay may treat a delivery scan and, on higher-value orders, a signature as evidence of delivery. I am asking eBay to step in under the Money Back Guarantee.\n\nThank you,\n[name]"
         }
       ],
       "exclusions": [

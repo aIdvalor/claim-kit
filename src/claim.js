@@ -171,13 +171,15 @@ export function evaluate(input = {}, table, opts = {}) {
     const headline = contactedOn
       ? `You can ask ${entity.name} to step in after ${fmtDate(readyOn)}, which is ${waitLabel} after you contacted the seller.`
       : `Your first step is to contact the seller through ${entity.name}, then wait ${waitLabel} before asking ${entity.name} to step in.`;
-    const template = pickTemplate(entity, 'seller_contact', fields);
+    const template = entity.id === 'ebay' ? ebayTemplate(entity, input, fields, asOf, false) : pickTemplate(entity, 'seller_contact', fields);
     return {
       ...base, outcome: 'contact_seller', offerTemplate: !!template, waitUntil: readyOn, deadline, deadlinePassed: false, warnings, steps, template, headline,
     };
   }
 
-  const template = pickTemplate(entity, input.signature ? 'signature' : 'first_contact', fields) || pickTemplate(entity, 'first_contact', fields);
+  const template = entity.id === 'ebay'
+    ? ebayTemplate(entity, input, fields, asOf, true)
+    : pickTemplate(entity, input.signature ? 'signature' : 'first_contact', fields) || pickTemplate(entity, 'first_contact', fields);
   const escalateOn = entity.escalate_after_business_days && asOf ? addBusinessDays(asOf, entity.escalate_after_business_days) : null;
   return {
     ...base,
@@ -193,6 +195,34 @@ function etsyMarkedTemplate(entity, when, fields) {
   const id = when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked';
   const templates = entity.templates.filter(t => t.id === id);
   return pickTemplate({ ...entity, templates }, when, fields);
+}
+
+/** eBay: a default or unknown scan is not evidence of delivery. Same rule as Etsy. */
+export function ebayMarked(input) {
+  return input.deliveryScanConfirmed !== undefined ? !!input.deliveryScanConfirmed : input.scanStatus === 'delivered';
+}
+
+/** eBay drafts escalate only after recorded seller contact and the required wait. */
+export function ebayTemplate(entity, input, fields, asOf, escalate) {
+  const ready = !!escalate && sellerContactReady(entity, input, asOf);
+  const marked = ebayMarked(input);
+  const base = !ready ? 'ebay-seller' : input.signature ? 'ebay-signature' : 'ebay-first';
+  const when = !ready ? 'seller_contact' : input.signature ? 'signature' : 'first_contact';
+  const t = pickTemplate({ ...entity, templates: entity.templates.filter(x => x.id === base + (marked ? '-marked' : '')) }, when, fields);
+  if (!t) return null;
+  const date = input.estimatedDeliveryDate || input.deliveredDate;
+  if (!isIsoDate(date) || ['approx', 'guess'].includes(input.dateSource)) {
+    const phrase = ' The estimated delivery date was ' + fields.estimated_delivery_date;
+    t.body = t.body.replace(phrase + ', and I have not received the item.', ' I have not received the item.').replace(phrase + '.', '');
+  } else if (marked && input.dateSource === 'page' && input.deliveredDate === date) {
+    // A date read from a delivered tracking page is the delivered date, not the estimate.
+    t.body = t.body.replace(' The estimated delivery date was ' + fields.estimated_delivery_date + '.', '')
+      .replace('Tracking shows the item as delivered', 'Tracking shows the item as delivered on ' + fmtDate(date));
+  }
+  if (!ready && input.signature) {
+    t.body = t.body.replace('\n\nPlease let me know how we can resolve this.', ' A signature is recorded.\n\nPlease let me know how we can resolve this.');
+  }
+  return t;
 }
 
 function anchorField(anchor) {
