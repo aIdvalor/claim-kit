@@ -60,9 +60,19 @@ export function buildPlan(input, table, asOf) {
     if (opens > deadline) {
       rows.push({ key: 'Check your order', text: 'The 48-hour wait after messaging the seller ends after this deadline', date: null, state: 'closed' });
     } else {
-      rows.push({ key: asOf < opens ? 'Opens ' + shortDate(opens, false) : 'Do now',
-        text: asOf < opens && !input.contactedSellerOn ? 'Open an Etsy case, if you message the seller today' : ESCALATE.etsy,
-        date: opens, state: rowState(asOf, opens, deadline) });
+      const oneDay = opens === deadline;
+      const subject = input.contactedSellerOn ? 'You' : 'If you message the seller today, you';
+      let text;
+      if (oneDay) {
+        text = subject + ' have one day to open a case yourself: ' + shortDate(opens)
+          + '. Check your Etsy order ' + (asOf === opens ? 'today' : 'that day') + '.';
+      } else if (asOf >= opens) {
+        text = 'You can open a case yourself now · Last day ' + shortDate(deadline);
+      } else {
+        text = subject + ' can open a case yourself from ' + shortDate(opens) + ' · Last day ' + shortDate(deadline);
+      }
+      rows.push({ key: oneDay ? 'One day only' : asOf < opens ? 'From ' + shortDate(opens, false) : 'Do now',
+        text, date: opens, state: oneDay && asOf <= deadline ? 'urgent' : rowState(asOf, opens, deadline) });
     }
   } else if (e.requires_seller_contact) {
     const opens = out.outcome === 'contact_seller' ? out.waitUntil : null;
@@ -70,7 +80,9 @@ export function buildPlan(input, table, asOf) {
   } else if (e.id === 'usps' && out.waitUntil && asOf < out.waitUntil) {
     rows.push({ key: `Opens ${shortDate(out.waitUntil, false)}`, text: 'Insurance claims open', date: out.waitUntil, state: 'wait' });
   }
-  if (deadline) rows.push({ key: `${FINAL[e.id].by} ${shortDate(deadline, false)}`, text: FINAL[e.id].text, date: deadline, state: rowState(asOf, null, deadline) });
+  if (deadline) rows.push({ key: `${FINAL[e.id].by} ${shortDate(deadline, false)}`, text: e.id === 'etsy' && out.caseOpens && out.caseOpens <= deadline
+      ? (out.caseOpens === deadline ? 'You have one day to open a case yourself: ' + shortDate(deadline, false) : 'Open an Etsy case yourself')
+      : FINAL[e.id].text, date: deadline, state: rowState(asOf, null, deadline) });
 
   if (e.id === 'etsy' && out.outcome === 'closed' && e.non_delivery_case && input.problem !== 'damaged'
       && !['not_as_described', 'late_arrival'].includes(input.problem)) {
@@ -85,11 +97,16 @@ export function buildPlan(input, table, asOf) {
   if (out.outcome === 'closed') { kind = 'closed'; h1 = `${name}'s deadline passed on ${shortDate(deadline)}`; }
   else if (e.id === 'etsy' && out.caseOpens) {
     kind = 'open';
-    h1 = out.outcome === 'ready' ? 'You can open an Etsy case'
-      : input.contactedSellerOn ? 'Wait until ' + shortDate(out.caseOpens) + ' before opening an Etsy case'
+    h1 = out.outcome === 'ready' ? 'You can open an Etsy case yourself'
+      : input.contactedSellerOn ? (out.caseOpens === deadline
+          ? 'You have one day to open a case yourself: ' + shortDate(out.caseOpens)
+          : 'You can open a case yourself from ' + shortDate(out.caseOpens))
       : 'Message the seller on Etsy now';
     if (out.caseOpens > deadline && input.contactedSellerOn) h1 = 'Check the dates Etsy shows on your order';
-    sub = 'Follow the date Etsy shows on your order.';
+    sub = out.caseOpens === deadline
+      ? (input.contactedSellerOn ? 'You' : 'If you message the seller today, you') + ' have one day to open a case yourself: ' + shortDate(out.caseOpens)
+        + '. Check your Etsy order ' + (asOf === deadline ? 'today' : 'that day') + '. Follow the date Etsy shows on your order.'
+      : 'Follow the date Etsy shows on your order.';
     quiet = 'Deadline ' + shortDate(deadline, false);
   } else if (out.outcome === 'wait') {
     kind = 'wait'; const n = daysBetween(asOf, out.waitUntil);

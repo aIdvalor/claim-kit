@@ -22,7 +22,7 @@ test('Etsy + USPS, estimated Jan 8, 2027, checked Dec 29, 2026: message the sell
   assert.equal(a.h1, 'Message the seller on Etsy now');
   assert.match(a.why, /message the seller first through Help with order/);
   assert.match(a.why, /7 days after the maximum estimated delivery date and 48 hours/);
-  assert.equal(a.dateLine.text, 'If you message the seller today, a case opens Fri, Jan 15, 2027 · Last day Sun, Feb 7, 2027');
+  assert.equal(a.dateLine.text, 'If you message the seller today, you can open a case yourself from Fri, Jan 15, 2027 · Last day Sun, Feb 7, 2027');
   assert.equal(a.tip, 'Follow the date Etsy shows on your order.');
   assert.equal(a.held, null);
   assert.equal(a.caseOpens, '2027-01-15');

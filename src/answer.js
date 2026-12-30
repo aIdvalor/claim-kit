@@ -342,9 +342,12 @@ function etsyAnswer(e, i, asOf, base, rem, o) {
   const opens = o.caseOpens;
   const marked = i.deliveryScanConfirmed !== undefined ? i.deliveryScanConfirmed : i.scanStatus === 'delivered';
   let h1, text, when, channel;
+  const oneDay = opens === deadline;
+  const oneDayText = (contacted ? 'You' : 'If you message the seller today, you') + ' have one day to open a case yourself: ' + shortDate(opens)
+    + '. Check your Etsy order ' + (asOf === opens ? 'today' : 'that day') + '.';
   if (ready) {
-    h1 = 'Open an Etsy case by ' + shortDate(deadline);
-    text = 'You can open a case now · Last day ' + shortDate(deadline);
+    h1 = 'Open an Etsy case yourself by ' + shortDate(deadline);
+    text = oneDay ? oneDayText : 'You can open a case yourself now · Last day ' + shortDate(deadline);
     when = i.signature ? 'signature' : 'first_contact';
     channel = STEP_IN_CHANNEL.etsy;
   } else {
@@ -352,29 +355,34 @@ function etsyAnswer(e, i, asOf, base, rem, o) {
     if (opens > deadline) {
       h1 = contacted ? 'Check the dates on your Etsy order' : VERB.etsy + ' now';
       text = 'The 48-hour wait ' + (contacted ? 'after your message' : 'if you message today') + ' ends after the deadline on ' + shortDate(deadline) + '. Check with Etsy before opening a case.';
-    } else if (contacted) {
-      text = 'Wait until ' + shortDate(opens) + ' to open a case · Last day ' + shortDate(deadline);
+    } else if (oneDay) {
+      text = oneDayText;
     } else {
-      text = 'If you message the seller today, a case opens ' + shortDate(opens) + ' · Last day ' + shortDate(deadline);
+      text = (contacted ? 'You' : 'If you message the seller today, you') + ' can open a case yourself from ' + shortDate(opens) + ' · Last day ' + shortDate(deadline);
     }
     when = asOf <= i.deliveredDate ? 'delivery_update' : 'seller_contact';
     channel = SELLER_CHANNEL.etsy;
   }
   const contactReminder = !ready && opens <= deadline
-    ? rem('contact', opens, 'Check your Etsy order before opening a case if the seller has not fixed it')
+    ? rem('contact', opens, oneDay
+        ? 'You have one day to open a case yourself: ' + shortDate(opens) + '. Check your Etsy order that day.'
+        : 'You can open a case yourself from ' + shortDate(opens) + ' · Last day ' + shortDate(deadline))
     : null;
-  const deadlineReminder = rem('deadline', deadline, 'Etsy: last day to open a non-delivery case');
+  const deadlineReminder = rem('deadline', deadline, opens > deadline ? 'Etsy: last day to open a non-delivery case'
+    : oneDay ? 'Etsy: you have one day to open a case yourself'
+    : 'Etsy: last day to open a non-delivery case yourself');
   for (const r of [contactReminder, deadlineReminder]) {
     if (!r) continue;
     r.description = 'Etsy non-delivery cases need ' + e.non_delivery_case.days_after_estimated_delivery
       + ' days after the maximum estimated delivery date and 48 hours after a Help with order message to the seller. '
+      + (opens <= deadline ? 'If the seller has not fixed it and you’re eligible, open the case yourself. ' : '')
       + ETSY_ORDER_DATE + ' Made by Claim kit on this device.';
-    if (r.kind === 'contact') r.label = 'Remind me when an Etsy case may open';
+    if (r.kind === 'contact') r.label = 'Remind me when I can open an Etsy case myself';
   }
   const draftEntity = marked && (when === 'seller_contact' || when === 'first_contact') && e.templates.some(t => t.id === (when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked'))
     ? { ...e, templates: e.templates.filter(t => t.id === (when === 'seller_contact' ? 'etsy-seller-marked' : 'etsy-first-marked')) } : e;
   return { ...base, source, kind: 'ready', h1, why: etsyReason(e), tip: ETSY_ORDER_DATE,
-    dateLine: { text, state: opens > deadline ? 'urgent' : ready ? 'ready' : 'wait', usesDelivered: true },
+    dateLine: { text, state: opens >= deadline ? 'urgent' : ready ? 'ready' : 'wait', usesDelivered: true },
     message: etsyMessage(draftEntity, when, i, asOf, channel, i.deliveredDate),
     held: null, caseOpens: opens, deadline,
     reminders: [contactReminder, deadlineReminder] };
@@ -435,7 +443,7 @@ function softenApprox(a, asOf) {
   }
   if (a.entityId === 'etsy' && a.caseOpens) {
     return { ...a, kind: 'rule', h1: VERB.etsy,
-      dateLine: { text: a.ruleText + ' Open a case by about ' + shortDate(a.deadline) + '.', state: 'rule', usesDelivered: true },
+      dateLine: { text: a.ruleText + ' Open a case yourself by about ' + shortDate(a.deadline) + '.', state: 'rule', usesDelivered: true },
       held: null, caseOpens: null, deadline: null, reminders: [], ics: null, dateApprox: true, dateKnown: true };
   }
   const about = a.held && asOf < a.held ? a.held : a.deadline;

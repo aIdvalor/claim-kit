@@ -144,9 +144,13 @@ function evaluateRules(input = {}, table, opts = {}) {
     if (early && template) {
       template = { ...template, body: template.body.replace('\n\nThank you,', '\n\nThe estimated delivery date is ' + fmtDate(waitAnchor) + '.\n\nThank you,') };
     }
+    const subject = contactedOn ? 'You' : 'If you message the seller today, you';
+    const windowText = caseOpens === deadline
+      ? subject + ' have one day to open a case yourself: ' + fmtDate(caseOpens) + '. Check your Etsy order ' + (asOf === caseOpens ? 'today' : 'that day') + '.'
+      : subject + ' can open a case yourself from ' + fmtDate(caseOpens) + ' · Last day ' + fmtDate(deadline) + '.';
     const headline = contactedOn
-      ? 'Wait until ' + fmtDate(caseOpens) + ' before opening an Etsy case. Follow the date Etsy shows on your order.'
-      : 'Message the seller on Etsy now. Only opening a case has to wait for Etsy’s dates.';
+      ? (caseOpens > deadline ? 'Wait until ' + fmtDate(caseOpens) + ' before opening an Etsy case.' : windowText) + ' Follow the date Etsy shows on your order.'
+      : 'Message the seller on Etsy now. ' + (caseOpens > deadline ? 'Only opening a case has to wait for Etsy’s dates.' : windowText);
     return { ...common, outcome: 'contact_seller', offerTemplate: !!template, template, headline };
   }
 

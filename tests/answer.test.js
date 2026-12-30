@@ -76,7 +76,7 @@ test('answer: Etsy has its own case-window wording, not the eBay line', () => {
   assert.match(r.dateLine.text, /Help with order first/);
   assert.doesNotMatch(r.dateLine.text, /step in 3 business days/);
   const a = A({ entityId: 'etsy', deliveredDate: '2026-11-21' });
-  assert.match(a.dateLine.text, /If you message the seller today, a case opens Sat, Nov 28, 2026/);
+  assert.match(a.dateLine.text, /If you message the seller today, you can open a case yourself from Sat, Nov 28, 2026/);
   assert.match(a.dateLine.text, /Last day Mon, Dec 21, 2026/);
 });
 test('answer: Walmart why and no-date lines drop shipping-order jargon', () => {
